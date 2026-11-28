@@ -1,7 +1,7 @@
 ﻿<script setup>
 
 const props = defineProps({
-  type: { type: String, required: true, validator: (val) => ['notes', 'drive', 'goods', 'article', 'tweet'].includes(val) },
+  type: { type: String, required: true, validator: (val) => ['notes', 'drive', 'goods', 'article', 'tweet', 'video'].includes(val) },
   uuid: { type: String, required: true },
   cursor: { type: String, default: '' }
 })

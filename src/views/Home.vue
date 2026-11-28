@@ -24,7 +24,7 @@
                     </div>
                     <div class="truncate text-xs text-gray-400">{{ stateProfile.uuid }} · {{ stateProfile.mail }}</div>
                 </div>
-                <router-link to="/profile" class="text-sm text-blue-600 no-underline" title="个人资料">个人资料&#8594;</router-link>
+                <router-link to="/mine" class="text-sm text-blue-600 no-underline" title="个人中心">个人中心&#8594;</router-link>
             </div>
         </section>
         <!-- 综合板块 -->

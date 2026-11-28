@@ -6,7 +6,14 @@
                 <router-link to="/feed" class="text-sm text-gray-600 no-underline hover:text-blue-600">
                     ← 返回贴文
                 </router-link>
-                <span class="text-sm text-gray-400">贴文详情</span>
+                <div class="flex items-center gap-2">
+                    <button v-login="onFavorite" type="button"
+                        class="rounded-full px-3 py-1 text-xs transition-colors"
+                        :class="isFavorited ? 'bg-rose-50 text-rose-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+                        {{ isFavorited ? '已收藏' : '收藏' }}
+                    </button>
+                    <span class="text-sm text-gray-400">贴文详情</span>
+                </div>
             </div>
         </header>
         <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
@@ -116,6 +123,21 @@ const state = reactive({
     info: {},
 });
 const { params, loading, error, info } = toRefs(state);
+const stateSubscribe = storeSubscribe();
+// 是否已收藏
+const isFavorited = computed(() => stateSubscribe.filter('feed', String(params.value.uuid ?? '')) === 1);
+// 收藏/取消收藏
+const onFavorite = () => {
+    const uuid = String(params.value.uuid ?? '');
+    if (!uuid) {
+        return;
+    }
+    if (isFavorited.value) {
+        stateSubscribe.cancel('feed', uuid);
+    } else {
+        stateSubscribe.collect('feed', uuid);
+    }
+};
 // 是否处于图片预览路由
 const isPreview = computed(() => params.value.id !== undefined && params.value.id !== '');
 // 详情地址

@@ -7,6 +7,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    DraftNote: typeof import('./../src/components/DraftNote.vue')['default']
+    GenImage: typeof import('./../src/components/GenImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     VirtualKeyboard: typeof import('./../src/components/VirtualKeyboard.vue')['default']

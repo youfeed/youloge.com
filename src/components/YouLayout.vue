@@ -8,10 +8,10 @@
                 state.drawerOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
                 state.collapsed ? 'md:w-16' : 'md:w-56',
             ]">
-            <!-- Logo + 展开/折叠按钮 -->
+            <!-- Logo + 展开/折叠按钮:中屏折叠时隐藏 Logo,避免挤压 -->
             <div class="flex h-14 items-center gap-2 border-b border-gray-100 px-3">
                 <router-link to="/" class="flex min-w-0 flex-1 items-center gap-2 no-underline"
-                    @click="closeDrawer">
+                    :class="state.collapsed ? 'md:hidden' : ''" @click="closeDrawer">
                     <img :src="logo" alt="Youloge" class="h-7 w-7 shrink-0" />
                     <span class="text-lg font-bold text-gray-900 md:hidden">Youloge</span>
                     <span v-if="!state.collapsed" class="hidden truncate text-lg font-bold text-gray-900 md:inline">
@@ -80,8 +80,8 @@
                     </button>
                 </div>
             </template>
-            <!-- 底部:未登录引导登录 / 已登录账号信息 -->
-            <div class="border-t border-gray-100 p-3">
+            <!-- 底部:未登录引导登录 / 已登录账号信息;中屏折叠时隐藏避免挤压 -->
+            <div class="border-t border-gray-100 p-3" :class="!isLogin && state.collapsed ? 'md:hidden' : ''">
                 <button v-if="!isLogin" type="button"
                     class="flex w-full items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
                     title="登录" @click="onLogin">
@@ -94,8 +94,8 @@
                     </span>
                 </button>
                 <div v-else class="flex items-center gap-2">
-                    <router-link to="/profile" class="flex min-w-0 flex-1 items-center gap-2 no-underline"
-                        @click="closeDrawer">
+                    <router-link to="/mine" class="flex min-w-0 flex-1 items-center gap-2 no-underline"
+                        :class="state.collapsed ? 'md:hidden' : ''" @click="closeDrawer">
                         <img :src="useImage(stateProfile.avatar, '80')" alt="avatar"
                             class="h-9 w-9 shrink-0 rounded-full border border-gray-200" />
                         <div v-if="!state.collapsed" class="hidden min-w-0 flex-1 md:block">
@@ -110,7 +110,7 @@
                     <!-- 设置入口 -->
                     <router-link to="/setting" class="shrink-0 rounded-md p-1 hover:bg-gray-100" title="设置"
                         @click="closeDrawer">
-                        <i :style="useIcon('mdi:cog', 18)"></i>
+                        <i :style="useIcon('mdi-light:settings', 18)"></i>
                     </router-link>
                 </div>
             </div>
@@ -145,6 +145,7 @@ const state = reactive({
 // 公共菜单:所有访客可见
 const publicMenus = [
     { label: '贴文 Feed', path: '/feed', icon: 'mdi-light:note-multiple' },
+    { label: '笔记 Note', path: '/note', icon: 'mdi-light:note' },
     { label: '视频 Video', path: '/video', icon: 'mdi-light:play' },
     { label: '文章 Article', path: '/article', icon: 'mdi-light:file' },
     { label: '云盘 Drive', path: '/drive', icon: 'mdi-light:cloud' },
@@ -153,15 +154,15 @@ const publicMenus = [
 // 登录态菜单
 const userMenus = [
     { label: '历史 History', path: '/history', icon: 'mdi:history' },
-    { label: '聊天 Chat', path: '/chat', icon: 'mdi:chat' },
-    { label: '个人资料 Profile', path: '/profile', icon: 'mdi-light:account' },
+    { label: '聊天 Chat', path: '/chat', icon: 'mdi-light:message' },
+    { label: '个人中心 Mine', path: '/mine', icon: 'mdi-light:account' },
 ];
 // 更多折叠菜单
 const moreMenus = [
-    { label: '密钥 Apikey', path: '/apikey', icon: 'mdi:key' },
+    { label: '密钥 Apikey', path: '/apikey', icon: 'mdi-light:lock' },
     { label: '钱包 Wallet', path: '/wallet', icon: 'mdi-light:wallet' },
-    { label: '邮件 Mail', path: '/mail', icon: 'mdi:email' },
-    { label: '账单 Billing', path: '/billing', icon: 'mdi:receipt' },
+    { label: '邮件 Mail', path: '/mail', icon: 'mdi-light:email' },
+    { label: '账单 Billing', path: '/billing', icon: 'mdi-light:format-list-bulleted' },
     { label: '关于 About', path: '/about', icon: 'mdi-light:information' },
 ];
 // 是否登录

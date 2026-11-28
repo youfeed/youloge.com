@@ -20,6 +20,10 @@ export default defineStore('subscribe', () => {
         active: {},
         // 关注用户列表
         account: [],
+        // 贴文收藏列表
+        feed: [],
+        // 笔记收藏列表
+        note: [],
         // 视频收藏列表
         video: [],
         // 云盘订阅列表
@@ -34,6 +38,8 @@ export default defineStore('subscribe', () => {
     const stat = computed(() => {
         return {
             account: state.account.length,
+            feed: state.feed.length,
+            note: state.note.length,
             video: state.video.length,
             drive: state.drive.length
         };
@@ -162,12 +168,19 @@ export default defineStore('subscribe', () => {
     // 初始加载
     const load = () => {
         let { uuid } = stateProfile;
+        // 未登录时没有订阅文件,跳过请求避免 /subscribe/undefined 404
+        if (!uuid) {
+            state.status = 1;
+            return;
+        }
         fetch(`https://cdn.youloge.com/subscribe/${uuid}?t=${Date.now()}`).then(r => r.json()).then(res => {
             if (res.result) {
-                let { account, drive, video, created, updated } = res.result;
-                state.account = account;
-                state.drive = drive;
-                state.video = video;
+                let { account, feed, note, drive, video, created, updated } = res.result;
+                state.account = account || [];
+                state.feed = feed || [];
+                state.note = note || [];
+                state.drive = drive || [];
+                state.video = video || [];
                 state.created = created;
                 state.updated = updated;
                 console.log(666666666, state);

@@ -132,6 +132,14 @@
     "useSocket": true,
     "vOutside": true,
     "useProgress": true,
-    "useIcon": true
+    "useIcon": true,
+    "storeNote": true,
+    "storeChat": true,
+    "close": true,
+    "connect": true,
+    "onFrame": true,
+    "revive": true,
+    "send": true,
+    "state": true
   }
 }

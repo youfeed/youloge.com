@@ -11,7 +11,9 @@ declare global {
   const acceptHMRUpdate: typeof import('pinia')['acceptHMRUpdate']
   const apiBatch: typeof import('../src/composables/apiBatch.js')['default']
   const apiFetch: typeof import('../src/composables/apiFetch.js')['default']
+  const close: typeof import('../src/composables/useSocket.js')['close']
   const computed: typeof import('vue')['computed']
+  const connect: typeof import('../src/composables/useSocket.js')['connect']
   const createApp: typeof import('vue')['createApp']
   const createPinia: typeof import('pinia')['createPinia']
   const customRef: typeof import('vue')['customRef']
@@ -43,6 +45,7 @@ declare global {
   const onBeforeUpdate: typeof import('vue')['onBeforeUpdate']
   const onDeactivated: typeof import('vue')['onDeactivated']
   const onErrorCaptured: typeof import('vue')['onErrorCaptured']
+  const onFrame: typeof import('../src/composables/useSocket.js')['onFrame']
   const onMounted: typeof import('vue')['onMounted']
   const onRenderTracked: typeof import('vue')['onRenderTracked']
   const onRenderTriggered: typeof import('vue')['onRenderTriggered']
@@ -58,13 +61,18 @@ declare global {
   const readonly: typeof import('vue')['readonly']
   const ref: typeof import('vue')['ref']
   const resolveComponent: typeof import('vue')['resolveComponent']
+  const revive: typeof import('../src/composables/useSocket.js')['revive']
+  const send: typeof import('../src/composables/useSocket.js')['send']
   const setActivePinia: typeof import('pinia')['setActivePinia']
   const setMapStoreSuffix: typeof import('pinia')['setMapStoreSuffix']
   const shallowReactive: typeof import('vue')['shallowReactive']
   const shallowReadonly: typeof import('vue')['shallowReadonly']
   const shallowRef: typeof import('vue')['shallowRef']
+  const state: typeof import('../src/composables/useSocket.js')['state']
+  const storeChat: typeof import('../src/stores/storeChat.js')['default']
   const storeFollow: typeof import('../src/stores/storeFollow.js')['default']
   const storeMenu: typeof import('../src/stores/storeMenu.js')['default']
+  const storeNote: typeof import('../src/stores/storeNote.js')['default']
   const storeProfile: typeof import('../src/stores/storeProfile.js')['default']
   const storeSubscribe: typeof import('../src/stores/storeSubscribe.js')['default']
   const storeToRefs: typeof import('pinia')['storeToRefs']
@@ -145,7 +153,9 @@ declare module 'vue' {
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly apiBatch: UnwrapRef<typeof import('../src/composables/apiBatch.js')['default']>
     readonly apiFetch: UnwrapRef<typeof import('../src/composables/apiFetch.js')['default']>
+    readonly close: UnwrapRef<typeof import('../src/composables/useSocket.js')['close']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
+    readonly connect: UnwrapRef<typeof import('../src/composables/useSocket.js')['connect']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
     readonly createPinia: UnwrapRef<typeof import('pinia')['createPinia']>
     readonly customRef: UnwrapRef<typeof import('vue')['customRef']>
@@ -177,6 +187,7 @@ declare module 'vue' {
     readonly onBeforeUpdate: UnwrapRef<typeof import('vue')['onBeforeUpdate']>
     readonly onDeactivated: UnwrapRef<typeof import('vue')['onDeactivated']>
     readonly onErrorCaptured: UnwrapRef<typeof import('vue')['onErrorCaptured']>
+    readonly onFrame: UnwrapRef<typeof import('../src/composables/useSocket.js')['onFrame']>
     readonly onMounted: UnwrapRef<typeof import('vue')['onMounted']>
     readonly onRenderTracked: UnwrapRef<typeof import('vue')['onRenderTracked']>
     readonly onRenderTriggered: UnwrapRef<typeof import('vue')['onRenderTriggered']>
@@ -191,12 +202,17 @@ declare module 'vue' {
     readonly readonly: UnwrapRef<typeof import('vue')['readonly']>
     readonly ref: UnwrapRef<typeof import('vue')['ref']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
+    readonly revive: UnwrapRef<typeof import('../src/composables/useSocket.js')['revive']>
+    readonly send: UnwrapRef<typeof import('../src/composables/useSocket.js')['send']>
     readonly setActivePinia: UnwrapRef<typeof import('pinia')['setActivePinia']>
     readonly setMapStoreSuffix: UnwrapRef<typeof import('pinia')['setMapStoreSuffix']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
+    readonly state: UnwrapRef<typeof import('../src/composables/useSocket.js')['state']>
+    readonly storeChat: UnwrapRef<typeof import('../src/stores/storeChat.js')['default']>
     readonly storeMenu: UnwrapRef<typeof import('../src/stores/storeMenu.js')['default']>
+    readonly storeNote: UnwrapRef<typeof import('../src/stores/storeNote.js')['default']>
     readonly storeProfile: UnwrapRef<typeof import('../src/stores/storeProfile.js')['default']>
     readonly storeSubscribe: UnwrapRef<typeof import('../src/stores/storeSubscribe.js')['default']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
@@ -239,6 +255,7 @@ declare module 'vue' {
     readonly useSetup: UnwrapRef<typeof import('../src/composables/useSetup.js')['default']>
     readonly useSingle: UnwrapRef<typeof import('../src/composables/useSingle.js')['default']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
+    readonly useSocket: UnwrapRef<typeof import('../src/composables/useSocket.js')['default']>
     readonly useStorage: UnwrapRef<typeof import('../src/composables/useStorage.js')['default']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
     readonly useTheme: UnwrapRef<typeof import('../src/composables/useTheme.js')['default']>
