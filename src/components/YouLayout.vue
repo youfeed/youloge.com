@@ -9,7 +9,8 @@
                 state.collapsed ? 'md:w-16' : 'md:w-56',
             ]">
             <!-- Logo + 展开/折叠按钮:中屏折叠时隐藏 Logo,避免挤压 -->
-            <div class="flex h-14 items-center gap-2 border-b border-gray-100 px-3">
+            <div class="flex h-14 items-center gap-2 border-b border-gray-100 px-3"
+                :class="state.collapsed ? 'md:justify-center md:px-0' : ''">
                 <router-link to="/" class="flex min-w-0 flex-1 items-center gap-2 no-underline"
                     :class="state.collapsed ? 'md:hidden' : ''" @click="closeDrawer">
                     <img :src="logo" alt="Youloge" class="h-7 w-7 shrink-0" />
