@@ -81,16 +81,17 @@
                 </div>
             </template>
             <!-- 底部:未登录引导登录 / 已登录账号信息;中屏折叠时隐藏避免挤压 -->
-            <div class="border-t border-gray-100 p-3" :class="!isLogin && state.collapsed ? 'md:hidden' : ''">
+            <div class="border-t border-gray-100 p-3">
                 <button v-if="!isLogin" type="button"
                     class="flex w-full items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
+                    :class="state.collapsed ? 'md:px-0' : ''"
                     title="登录" @click="onLogin">
                     <!-- 手机抽屉与展开模式:文字 -->
                     <span class="md:hidden">登录</span>
                     <span v-if="!state.collapsed" class="hidden md:inline">登录</span>
                     <!-- 折叠模式:仅图标 -->
                     <span v-if="state.collapsed" class="hidden md:inline-flex">
-                        <i :style="useIcon('mdi:login', 20)"></i>
+                        <i :style="useIcon('mdi-light:account', 20)"></i>
                     </span>
                 </button>
                 <div v-else class="flex items-center gap-2">
