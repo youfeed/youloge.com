@@ -82,31 +82,28 @@
                             <span>{{ stateNote.description.length }}/1000</span>
                         </div>
                     </section>
-                    <!-- 标签 -->
+                    <!-- 标签:已输入标签在前,输入框在后 -->
                     <section class="rounded-2xl bg-white p-5 shadow-sm">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <input v-model="keywordText" type="text" placeholder="添加标签..."
-                                class="rounded-full border border-dashed border-gray-300 px-3 py-1 text-xs text-gray-600 outline-none focus:border-pink-400"
-                                @keydown.enter.prevent="onAddKeyword" />
+                        <div class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 focus-within:border-pink-400">
+                            <span v-for="(item, index) in stateNote.keywords" :key="item.uuid || `${keywordLabel(item)}-${index}`"
+                                class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs"
+                                :class="item.status === 0 ? 'bg-rose-50 text-rose-500' : 'bg-pink-50 text-pink-500'"
+                                :title="item.status === 0 ? '标签不合规' : '标签正常'">
+                                #{{ keywordLabel(item) }}
+                                <button type="button" class="cursor-pointer leading-none" @click="onRemoveKeywordByItem(item)">×</button>
+                            </span>
+                            <input v-model="keywordText" type="text" placeholder="输入标签，回车添加"
+                                class="min-w-[120px] flex-1 border-0 bg-transparent py-1 text-xs text-gray-600 outline-none placeholder:text-gray-300"
+                                @keydown.enter.prevent="onAddKeyword()" />
+                            <button type="button" class="rounded-full bg-pink-50 px-3 py-1 text-xs text-pink-500 hover:bg-pink-100"
+                                @click="onAddKeyword()">添加</button>
+                        </div>
+                        <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
+                            <span class="text-xs text-gray-400">推荐</span>
                             <button v-for="tag in suggestedTags" :key="tag" type="button"
                                 class="rounded-full px-3 py-1 text-xs transition-colors"
                                 :class="isTagSelected(tag) ? 'bg-pink-50 text-pink-500' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
                                 @click="onToggleTag(tag)">#{{ tag }}</button>
-                            <span v-for="(item, index) in customKeywords" :key="`${keywordLabel(item)}-${index}`"
-                                class="inline-flex items-center gap-1 rounded-full bg-pink-50 px-3 py-1 text-xs text-pink-500">
-                                #{{ keywordLabel(item) }}
-                                <button type="button" class="cursor-pointer leading-none" @click="onRemoveKeywordByItem(item)">×</button>
-                            </span>
-                        </div>
-                        <div class="mt-4 flex items-center gap-5 border-t border-gray-100 pt-3 text-xs text-gray-500">
-                            <button type="button" class="inline-flex items-center gap-1 hover:text-pink-400"
-                                @click="onToggleTag('话题')">
-                                <span class="text-xs leading-none">#</span>话题
-                            </button>
-                            <button type="button" class="inline-flex items-center gap-1 hover:text-pink-400"
-                                @click="onInsertSymbol('@')">
-                                <i :style="useIcon('mdi-light:account', 15)"></i>@ 用户
-                            </button>
                         </div>
                     </section>
                     <!-- 内容设置 -->
@@ -166,30 +163,47 @@ const settingItems = [
 ];
 // 标签展示:兼容字符串与对象
 const keywordLabel = (item) => typeof item === 'string' ? item : (item?.name ?? item?.uuid ?? '');
-// 自定义标签:过滤掉推荐标签
-const customKeywords = computed(() => stateNote.keywords.filter((item) => !suggestedTags.includes(keywordLabel(item))));
 // 标签是否已选中
 const isTagSelected = (tag) => stateNote.keywords.some((item) => keywordLabel(item) === tag);
-// 切换推荐标签
+// 切换推荐标签:已选中则移除,否则走接口校验后添加
 const onToggleTag = (tag) => {
     const index = stateNote.keywords.findIndex((item) => keywordLabel(item) === tag);
     if (index >= 0) {
         stateNote.keywords.splice(index, 1);
         return;
     }
+    onAddKeyword(tag);
+};
+// 新增标签:请求 keywords/info 校验,按 {uuid,name,status} 存入草稿
+const onAddKeyword = async (name = keywordText.value) => {
+    const value = String(name ?? '').trim().replace(/^#/, '');
+    if (!value) {
+        return;
+    }
+    if (isTagSelected(value)) {
+        useMessage().info('标签已存在');
+        keywordText.value = '';
+        return;
+    }
     if (stateNote.keywords.length >= 7) {
         useMessage().warning('最多添加 7 个标签');
         return;
     }
-    stateNote.keywords.push(tag);
-};
-// 添加输入框标签
-const onAddKeyword = () => {
-    const value = keywordText.value.trim().replace(/^#/, '');
-    if (value) {
-        onToggleTag(value);
+    try {
+        const result = await apiFetch('keywords/info', { name: value });
+        const info = result?.keyword ?? result?.data ?? result ?? {};
+        stateNote.keywords.push({
+            uuid: info.uuid ?? '',
+            name: info.name ?? value,
+            status: Number(info.status ?? 1),
+        });
+        keywordText.value = '';
+        if (Number(info.status) === 0) {
+            useMessage().warning('标签不合规，请谨慎使用');
+        }
+    } catch (err) {
+        useMessage().error(err?.message ?? '标签校验失败');
     }
-    keywordText.value = '';
 };
 // 删除自定义标签
 const onRemoveKeywordByItem = (item) => {

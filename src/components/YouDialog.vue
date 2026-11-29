@@ -1,95 +1,102 @@
 ﻿<template>
-    <dialog ref="dialog" @close="onCancel" class="y-dialog rounded-sm shadow-sm">
-        <div>
-            <div class="head flex justify-between items-center border-b">
-                <div>{{props.title}}</div>
-                <button class="i-carbon:close hover:bg-blueGray cursor-pointer" @click="onCancel"></button>
+    <!-- 通用弹窗:支持默认插槽、HTML 字符串与 DOM 内容 -->
+    <Teleport to="body">
+        <dialog ref="dialog"
+            class="fixed left-1/2 right-auto top-[12vh] m-0 w-[min(92vw,32rem)] -translate-x-1/2 rounded-xl border-0 bg-white p-0 shadow-2xl backdrop:bg-black/40"
+            @close="onCancel">
+            <div class="min-w-72">
+                <header class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                    <h3 class="text-base font-semibold text-gray-900">{{ props.title }}</h3>
+                    <button type="button" class="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                        aria-label="关闭" @click="onCancel">
+                        <span class="text-lg leading-none">×</span>
+                    </button>
+                </header>
+                <div class="max-h-[70vh] overflow-y-auto px-5 py-5 text-sm leading-7 text-gray-600">
+                    <slot v-if="$slots.default"></slot>
+                    <div v-else-if="isDomContent" v-dom="props.content"></div>
+                    <div v-else v-html="props.content"></div>
+                </div>
+                <footer v-if="props.cancel || props.confirm"
+                    class="flex justify-end gap-2 border-t border-gray-100 px-5 py-4">
+                    <button v-if="props.cancel" type="button"
+                        class="rounded-md border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+                        @click="onCancel">{{ props.cancel }}</button>
+                    <button v-if="props.confirm" type="button"
+                        class="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+                        @click="onConfirm">{{ props.confirm }}</button>
+                </footer>
             </div>
-            <div class="body py-4 text-gray-600 min-w-32">
-                <slot v-if="$slots.default"></slot>
-                <div class="HTMLElement" v-else-if="isDomContent" v-dom="props.content"></div>
-                <div v-else v-html="props.content"></div>
-            </div>
-            <div class="foot flex justify-end items-center mt-1">
-                <button @click="onCancel" v-if="props.cancel" class="bg-gray-200 rounded-sm px-4 py-2 border-none cursor-pointer">{{props.cancel}}</button>
-                <button @click="onConfirm" v-if="props.confirm" class="bg-blue-600 rounded-sm px-4 py-2 border-none text-white ml-2 cursor-pointer">{{props.confirm}}</button>
-            </div>
-        </div>
-    </dialog>
+        </dialog>
+    </Teleport>
 </template>
-
 <script setup>
+// 通用弹窗:统一标题、内容区与按钮样式,并兼容函数式调用
 const dialogRef = useTemplateRef('dialog');
+const visibleModel = defineModel('visible', { type: Boolean, default: false });
 const props = defineProps({
-    visible:{
-        type:Boolean,
-        default:false
+    title: {
+        type: String,
+        default: '弹窗提示',
     },
-    title:{
-        type:String,
-        default:'弹窗提示'
+    content: {
+        type: [String, Object, HTMLElement],
+        default: '',
     },
-    content:{
-        type:[String,Object,HTMLElement],
-        default:''
+    cancel: {
+        type: [String, Boolean],
+        default: '取消',
     },
-    cancel:{
-        type:[String,Boolean],
-        default:'取消'
+    confirm: {
+        type: [String, Boolean],
+        default: '确认',
     },
-    confirm:{
-        type:[String,Boolean],
-        default:'确认'
+});
+const emit = defineEmits(['confirm', 'cancel']);
+let closing = false;
+// DOM 内容单独走指令渲染
+const isDomContent = computed(() => Boolean(props.content) && props.content instanceof HTMLElement);
+// 关闭弹窗并发出对应事件,避免原生 close 重复触发
+const closeWith = (type) => {
+    if (closing) {
+        return;
+    }
+    closing = true;
+    visibleModel.value = false;
+    if (dialogRef.value?.open) {
+        dialogRef.value.close();
+    }
+    emit(type, []);
+    setTimeout(() => {
+        closing = false;
+    }, 0);
+};
+const onConfirm = () => closeWith('confirm');
+const onCancel = () => closeWith('cancel');
+// 显示状态变化时同步原生 dialog
+watch(visibleModel, (value) => {
+    if (value) {
+        closing = false;
+        nextTick(() => {
+            if (dialogRef.value && !dialogRef.value.open) {
+                dialogRef.value.showModal();
+            }
+        });
+        return;
+    }
+    if (dialogRef.value?.open && !closing) {
+        dialogRef.value.close();
+    }
+}, { immediate: true });
+onMounted(() => {
+    if (visibleModel.value) {
+        dialogRef.value?.showModal();
     }
 });
-const emit = defineEmits(['confirm','cancel']);
-const visibleModel = defineModel('visible');
-// 辅助方法
-const isDomContent = computed(() => {
-  return !!props.content && props.content instanceof HTMLElement;
-});
-
-// 暴漏方法
-const onConfirm = ()=>{
-    visibleModel.value = false
-    emit('confirm',[]);
-}
-const onCancel = ()=>{
-    visibleModel.value = false
-    emit('cancel',[]);
-};
-// 监听变化
-watch(()=>props.visible,(newVal)=>{
-    newVal ? dialogRef.value?.showModal() : dialogRef.value?.close();
-},{ immediate: true });
-// 
-onMounted(()=>{
-    props.visible && dialogRef.value?.showModal();
-})
 onUnmounted(() => {
-  dialogRef.value?.close();
+    closing = true;
+    if (dialogRef.value?.open) {
+        dialogRef.value.close();
+    }
 });
 </script>
-<style>
-    .y-dialog{
-        user-select: none;
-        position: fixed;
-        top: 20%;
-        left: 50%;
-        transform: translate(-50%, -20%);
-        border: 0;
-        padding: 10px;
-        box-shadow: 0 0 2px 1px #e1e1e1;
-        z-index: 99999;
-        &::backdrop {
-            background-color: rgba(0, 0, 0, 0.1);
-        }
-    }
-    .v-enter-active,.v-leave-active {
-        transition: all 0.5s ease;
-    }
-    .v-enter-from, .v-leave-to {
-        opacity: 0;
-        transform: translateY(60px);
-    }
-</style>

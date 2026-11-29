@@ -1,31 +1,48 @@
-import YouDialog from '@components/YouDialog.vue'
-import vDom from '@directives/vDom.js'
+import YouDialog from '@components/YouDialog.vue';
+import vDom from '@directives/vDom.js';
 /**
- * 组件调用 YouDialog 适用于有交互的弹窗 
- * 函数调用 useDialog() → 设 option.visible = true → 子组件挂载 → onMounted 触发 → dialogRef.showModal() → 弹窗显示
- **/
-let dialogApp = null,el = null;
-export function useDialog(option={}){
-    option.visible = true;
+ * 函数式调用弹窗:useDialog('内容') 或 useDialog({ title, content, confirm, cancel })
+ * 确认时 resolve,取消或被新弹窗替换时 reject
+ */
+let dialogApp = null;
+let dialogEl = null;
+let rejectCurrent = null;
+// 清理当前弹窗实例
+const destroy = () => {
+    const app = dialogApp;
+    const el = dialogEl;
+    dialogApp = null;
+    dialogEl = null;
+    rejectCurrent = null;
+    el?.remove();
+    app?.unmount();
+};
+export function useDialog(option = {}) {
+    const config = typeof option === 'string' ? { content: option } : { ...option };
     if (dialogApp) {
-        el.remove();
-        dialogApp.unmount();
-        dialogApp = null;
+        rejectCurrent?.(new Error('弹窗已被新的弹窗替换'));
+        destroy();
     }
-    // 单例模式
-    return new Promise((resolve,reject)=>{
-        el = document.createElement('div');el.className = 'y-dialog-container';
-        option.onConfirm = ()=>{
-            el.remove();
-            dialogApp.unmount();resolve()
-        }
-        option.onCancel = ()=>{
-            el.remove();
-            dialogApp.unmount();reject()
-        }
-        let app = createApp(YouDialog,option);
-        app.directive('dom',vDom); // 绑定指令
+    return new Promise((resolve, reject) => {
+        rejectCurrent = reject;
+        const props = {
+            ...config,
+            visible: true,
+            onConfirm: () => {
+                destroy();
+                resolve();
+            },
+            onCancel: () => {
+                destroy();
+                reject(new Error('弹窗已取消'));
+            },
+        };
+        dialogEl = document.createElement('div');
+        dialogEl.className = 'y-dialog-container';
+        document.body.appendChild(dialogEl);
+        const app = createApp(YouDialog, props);
+        app.directive('dom', vDom);
         dialogApp = markRaw(app);
-        document.body.appendChild(el);dialogApp.mount(el);
+        dialogApp.mount(dialogEl);
     });
 }
