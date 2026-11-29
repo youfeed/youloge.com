@@ -140,6 +140,8 @@
     "onFrame": true,
     "revive": true,
     "send": true,
-    "state": true
+    "state": true,
+    "storeFeed": true,
+    "storeNews": true
   }
 }

@@ -16,6 +16,9 @@
             <button type="submit"
                 class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
         </form>
+        <button type="button"
+            class="shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700"
+            v-login="()=>visible = true">发布文章</button>
     </header>
     <!-- 文章列表 -->
     <div class="mx-auto mt-8 max-w-3xl px-4 sm:px-6 md:px-8">
@@ -39,6 +42,8 @@
                 </div>
             </div>
         </div>
+        <!-- 发布文章弹窗 -->
+        <DraftNews v-model:visible="visible" @published="loadList" />
     </div>
 </template>
 <script setup>
@@ -54,7 +59,8 @@ const state = reactive({
     ],
     list: [],
     loading: true,
-}), { keyword, tab, tabs, list, loading } = toRefs(state);
+    visible: false,
+}), { keyword, tab, tabs, list, loading, visible } = toRefs(state);
 const route = useRoute();
 const router = useRouter();
 // 详情页地址

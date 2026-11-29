@@ -14,9 +14,9 @@ const model = defineModel({
 var editorInstance = null;
 const editorSettings = {
     base_url: '/tinymce',
-    max_height: 500,
+    max_height: 800,
     max_width: 500,
-    min_height: 100,
+    min_height: 400,
     min_width: 400,
     menubar: false,
     promotion: false,
@@ -28,35 +28,39 @@ const editorSettings = {
     toolbar: 'code undo redo | forecolor backcolor bold italic underline strikethrough | indent2em alignleft aligncenter alignright alignjustify outdent indent | link bullist numlist image table codesample | formatselect fontselect fontsizeselect',
     images_upload_url: 'https://upload.qiniu.com',
     images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.withCredentials = false;
-        xhr.open('POST', 'https://upload.qiniu.com');
-        xhr.upload.onprogress = (e) => {
-            progress(e.loaded / e.total * 100);
-        };
-        xhr.onerror = () => {
-            reject('Image upload failed due to a XHR Transport error. Code: ' + xhr.status);
-        };
-        xhr.onload = () => {
-            if (xhr.status === 403) {
-                reject({ message: 'HTTP Error: ' + xhr.status, remove: true });
-                return;
-            }
-            if (xhr.status < 200 || xhr.status >= 300) {
-                reject('HTTP Error: ' + xhr.status);
-                return;
-            }
-            const json = JSON.parse(xhr.responseText);
-            if (!json || typeof json.data.href != 'string') {
-                reject('Invalid JSON: ' + xhr.responseText);
-                return;
-            }
-            resolve(json.data.href);
-        }
-        const formData = new FormData();
-        formData.append('file', blobInfo.blob(), blobInfo.filename());
-        formData.append('token', 'images_upload_token');
-        xhr.send(formData);
+        const blob = blobInfo.blob();
+        // 上传签名:由后端 material/create 提供 token
+        apiFetch('material/create', { type: 'image', size: blob.size }).then(({ token }) => {
+            const xhr = new XMLHttpRequest();
+            xhr.withCredentials = false;
+            xhr.open('POST', 'https://upload.qiniup.com');
+            xhr.upload.onprogress = (e) => {
+                progress(e.loaded / e.total * 100);
+            };
+            xhr.onerror = () => {
+                reject('Image upload failed due to a XHR Transport error. Code: ' + xhr.status);
+            };
+            xhr.onload = () => {
+                if (xhr.status === 403) {
+                    reject({ message: 'HTTP Error: ' + xhr.status, remove: true });
+                    return;
+                }
+                if (xhr.status < 200 || xhr.status >= 300) {
+                    reject('HTTP Error: ' + xhr.status);
+                    return;
+                }
+                const json = JSON.parse(xhr.responseText);
+                if (!json || typeof json.result?.etag !== 'string') {
+                    reject('Invalid JSON: ' + xhr.responseText);
+                    return;
+                }
+                resolve(`https://img.youloge.com/${json.result.etag}!0`);
+            };
+            const formData = new FormData();
+            formData.append('file', blob, blobInfo.filename());
+            formData.append('token', token);
+            xhr.send(formData);
+        }).catch(reject);
     }),
 };
 // 异步加载编辑器

@@ -11,6 +11,11 @@
             <!-- Logo + 展开/折叠按钮:中屏折叠时隐藏 Logo,避免挤压 -->
             <div class="flex h-14 items-center gap-2 border-b border-gray-100 px-3"
                 :class="state.collapsed ? 'md:justify-center md:px-0' : ''">
+                <!-- 中屏/大屏:切换图标与完整模式 -->
+                <button type="button" class="hidden shrink-0 rounded-md p-1 hover:bg-gray-100 md:block"
+                    :title="state.collapsed ? '展开导航' : '折叠导航'" @click="toggleCollapsed">
+                    <i :style="useIcon('mdi-light:menu', 20)"></i>
+                </button>
                 <router-link to="/" class="flex min-w-0 flex-1 items-center gap-2 no-underline"
                     :class="state.collapsed ? 'md:hidden' : ''" @click="closeDrawer">
                     <img :src="logo" alt="Youloge" class="h-7 w-7 shrink-0" />
@@ -19,11 +24,6 @@
                         Youloge
                     </span>
                 </router-link>
-                <!-- 中屏/大屏:切换图标与完整模式 -->
-                <button type="button" class="hidden shrink-0 rounded-md p-1 hover:bg-gray-100 md:block"
-                    :title="state.collapsed ? '展开导航' : '折叠导航'" @click="toggleCollapsed">
-                    <i :style="useIcon('mdi-light:menu', 20)"></i>
-                </button>
             </div>
             <!-- 导航列表 -->
             <nav class="flex-1 space-y-1 overflow-y-auto px-2 py-3">
@@ -119,15 +119,25 @@
         </aside>
         <!-- 手机遮罩 -->
         <div v-if="state.drawerOpen" class="fixed inset-0 z-30 bg-black/40 md:hidden" @click="closeDrawer"></div>
+        <!-- 手机底部导航:横向列表,下滑隐藏,上滑显示 -->
+        <nav v-sticky="{ offset: -1, position: 'bottom' }"
+            class="fixed inset-x-0 bottom-0 z-20 flex translate-y-0 items-center gap-1 overflow-x-auto border-t border-gray-200 bg-white/95 px-2 py-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] backdrop-blur-sm transition-transform duration-200 md:hidden">
+            <router-link v-for="item in tabbarMenus" :key="item.path" :to="item.path"
+                class="flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-md px-2 py-1 text-[10px] text-gray-500 no-underline"
+                :class="{ 'bg-blue-50 font-semibold text-blue-600': isActive(item.path) }"
+                @click="closeDrawer">
+                <i :style="useIcon(item.icon, 20)" class="shrink-0"></i>
+                <span class="whitespace-nowrap">{{ tabbarLabel(item.label) }}</span>
+            </router-link>
+            <button v-if="!isLogin" type="button"
+                class="flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-md px-2 py-1 text-[10px] text-blue-600"
+                @click="onLogin">
+                <i :style="useIcon('mdi-light:account', 20)" class="shrink-0"></i>
+                <span class="whitespace-nowrap">登录</span>
+            </button>
+        </nav>
         <!-- 右侧内容 -->
         <main class="min-w-0 flex-1" :class="state.collapsed ? 'md:ml-16' : 'md:ml-56'">
-            <!-- 手机菜单按钮 -->
-            <div class="flex h-14 items-center border-b border-gray-100 px-4 md:hidden">
-                <button type="button" class="border-0 bg-transparent p-1" @click="state.drawerOpen = true">
-                    <i :style="useIcon('mdi-light:menu', 24)"></i>
-                </button>
-                <span class="ml-3 font-bold text-gray-900">Youloge</span>
-            </div>
             <RouterView />
         </main>
     </div>
@@ -155,20 +165,26 @@ const publicMenus = [
 ];
 // 登录态菜单
 const userMenus = [
-    { label: '历史 History', path: '/history', icon: 'mdi:history' },
     { label: '聊天 Chat', path: '/chat', icon: 'mdi-light:message' },
+    { label: '历史 History', path: '/history', icon: 'mdi:history' },
     { label: '个人中心 Mine', path: '/mine', icon: 'mdi-light:account' },
 ];
 // 更多折叠菜单
 const moreMenus = [
-    { label: '密钥 Apikey', path: '/apikey', icon: 'mdi-light:lock' },
-    { label: '钱包 Wallet', path: '/wallet', icon: 'mdi-light:wallet' },
     { label: '邮件 Mail', path: '/mail', icon: 'mdi-light:email' },
+    { label: '钱包 Wallet', path: '/wallet', icon: 'mdi-light:wallet' },
+    { label: '密钥 Apikey', path: '/apikey', icon: 'mdi-light:lock' },
     { label: '账单 Billing', path: '/billing', icon: 'mdi-light:format-list-bulleted' },
     { label: '关于 About', path: '/about', icon: 'mdi-light:information' },
 ];
 // 是否登录
 const isLogin = computed(() => Boolean(stateProfile.uuid));
+// 手机底部导航:登录后展示全部入口,未登录仅展示公共入口
+const tabbarMenus = computed(() => isLogin.value
+    ? [...publicMenus, ...userMenus, ...moreMenus]
+    : [...publicMenus]);
+// 双语菜单标签:手机 tabbar 只展示中文部分
+const tabbarLabel = (label) => String(label).split(/\s+/)[0];
 // 更多按钮文案:展开时提示向上收起
 const moreLabel = computed(() => state.moreOpen ? '收起' : '更多');
 // 菜单高亮:首页精确匹配,其余按前缀匹配

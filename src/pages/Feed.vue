@@ -4,20 +4,39 @@
         <!-- 顶部菜单栏 -->
         <header
             class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white/90 px-4 py-3 backdrop-blur-sm">
-            <nav class="flex items-center gap-1 overflow-x-auto">
-                <button v-for="item in state.tabs" :key="item.key" type="button"
-                    class="whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-gray-100"
-                    :class="item.key === state.tab ? 'bg-blue-50 font-semibold text-blue-600' : 'text-gray-600'"
-                    @click="state.tab = item.key">
-                    {{ item.label }}
-                </button>
-            </nav>
-            <form class="flex items-center gap-1" @submit.prevent="onSearch">
-                <input v-model="state.keyword" type="search" placeholder="搜索贴文"
-                    class="w-40 rounded-full border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500 sm:w-56" />
+            <!-- 小屏搜索态:取消按钮 + 输入框 + 搜索按钮占满整行 -->
+            <form v-if="searchOpen" class="flex w-full items-center gap-2 sm:hidden" @submit.prevent="onSearch">
+                <button type="button" class="shrink-0 rounded-full p-1 text-xl leading-none text-gray-500 hover:bg-gray-100"
+                    title="取消搜索" aria-label="取消搜索" @click="closeSearch">×</button>
+                <input ref="searchInput" v-model="state.keyword" type="search" placeholder="搜索贴文"
+                    class="min-w-0 flex-1 rounded-full border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500" />
                 <button type="submit"
-                    class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
+                    class="shrink-0 rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
             </form>
+            <!-- 常规态:小屏展示搜索图标,sm 以上展示完整搜索框 -->
+            <div v-else class="flex w-full items-center gap-3">
+                <nav class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+                    <button v-for="item in state.tabs" :key="item.key" type="button"
+                        class="whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-gray-100"
+                        :class="item.key === state.tab ? 'bg-blue-50 font-semibold text-blue-600' : 'text-gray-600'"
+                        @click="state.tab = item.key">
+                        {{ item.label }}
+                    </button>
+                </nav>
+                <form class="hidden items-center gap-1 sm:flex" @submit.prevent="onSearch">
+                    <input v-model="state.keyword" type="search" placeholder="搜索贴文"
+                        class="w-40 rounded-full border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500 sm:w-56" />
+                    <button type="submit"
+                        class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
+                </form>
+                <button type="button" class="shrink-0 rounded-full p-2 text-gray-500 hover:bg-gray-100 sm:hidden"
+                    title="搜索" aria-label="搜索" @click="openSearch">
+                    <i :style="useIcon('mdi-light:magnify', 20)"></i>
+                </button>
+                <button type="button"
+                    class="shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700"
+                    v-login="()=>visible = true">发布贴文</button>
+            </div>
         </header>
         <!-- 贴文列表 -->
         <div class="mx-auto mt-6 max-w-3xl px-4 sm:px-6 md:px-8">
@@ -85,6 +104,8 @@
                 </button>
             </div>
         </div>
+        <!-- 发布贴文弹窗 -->
+        <DraftFeed v-model:visible="visible" @published="loadList(true)" />
     </div>
 </template>
 <script setup>
@@ -104,7 +125,11 @@ const state = reactive({
     loading: false,
     loaded: false,
     error: '',
-}), { keyword, tab, tabs, list, loading, loaded, error } = toRefs(state);
+    visible: false,
+    searchOpen: false,
+}), { keyword, tab, tabs, list, loading, loaded, error, visible, searchOpen } = toRefs(state);
+// 搜索输入框:展开搜索态后自动聚焦
+const searchInput = ref(null);
 const route = useRoute();
 const router = useRouter();
 // 是否还有下一页
@@ -184,6 +209,15 @@ const loadList = (isFirst = false) => {
     }).finally(() => {
         state.loading = false;
     });
+};
+// 展开小屏搜索态并聚焦输入框
+const openSearch = () => {
+    state.searchOpen = true;
+    nextTick(() => searchInput.value?.focus());
+};
+// 收起小屏搜索态
+const closeSearch = () => {
+    state.searchOpen = false;
 };
 // 提交搜索:写入 query 参数,列表在本地过滤
 const onSearch = () => {
