@@ -181,7 +181,7 @@
                 </div>
                 <div class="flex items-center gap-3 font-mono text-gray-400">
                     <span>V.{{ version }}</span>
-                    <span>B.{{ updated }}</span>
+                    <span :title="new Date(parseInt(updated, 16) * 1000).toLocaleString()">B.{{ updated }}</span>
                 </div>
             </div>
         </footer>
