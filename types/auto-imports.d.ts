@@ -70,6 +70,7 @@ declare global {
   const shallowRef: typeof import('vue')['shallowRef']
   const state: typeof import('../src/composables/useSocket.js')['state']
   const storeChat: typeof import('../src/stores/storeChat.js')['default']
+  const storeDrive: typeof import('../src/stores/storeDrive.js')['default']
   const storeFeed: typeof import('../src/stores/storeFeed.js')['default']
   const storeFollow: typeof import('../src/stores/storeFollow.js')['default']
   const storeMenu: typeof import('../src/stores/storeMenu.js')['default']
@@ -213,6 +214,7 @@ declare module 'vue' {
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
     readonly state: UnwrapRef<typeof import('../src/composables/useSocket.js')['state']>
     readonly storeChat: UnwrapRef<typeof import('../src/stores/storeChat.js')['default']>
+    readonly storeDrive: UnwrapRef<typeof import('../src/stores/storeDrive.js')['default']>
     readonly storeFeed: UnwrapRef<typeof import('../src/stores/storeFeed.js')['default']>
     readonly storeMenu: UnwrapRef<typeof import('../src/stores/storeMenu.js')['default']>
     readonly storeNews: UnwrapRef<typeof import('../src/stores/storeNews.js')['default']>

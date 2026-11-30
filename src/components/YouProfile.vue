@@ -32,7 +32,7 @@
           <li class="menu-item" @click="useSetup('setupWallet')">
             <you-svg name="carbon:wallet" class="mr-2"></you-svg>我的钱包
           </li>
-          <li class="menu-item" @click="useSetup('setupBilling')">
+          <li class="menu-item" @click="useSetup('setupOrders')">
             <you-svg name="carbon:shopping-bag" class="mr-2"></you-svg>我的订单
           </li>
           <li class="menu-item" @click="onMenuClick('notifications')">

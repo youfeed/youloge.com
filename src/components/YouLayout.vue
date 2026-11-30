@@ -14,11 +14,11 @@
                 <!-- 中屏/大屏:切换图标与完整模式 -->
                 <button type="button" class="hidden shrink-0 rounded-md p-1 hover:bg-gray-100 md:block"
                     :title="state.collapsed ? '展开导航' : '折叠导航'" @click="toggleCollapsed">
-                    <i :style="useIcon('mdi-light:menu', 20)"></i>
+                    <img :src="logo" alt="Youloge" class="h-6 w-6 shrink-0" />
                 </button>
                 <router-link to="/" class="flex min-w-0 flex-1 items-center gap-2 no-underline"
                     :class="state.collapsed ? 'md:hidden' : ''" @click="closeDrawer">
-                    <img :src="logo" alt="Youloge" class="h-7 w-7 shrink-0" />
+                    <!-- <img :src="logo" alt="Youloge" class="h-7 w-7 shrink-0" /> -->
                     <span class="text-lg font-bold text-gray-900 md:hidden">Youloge</span>
                     <span v-if="!state.collapsed" class="hidden truncate text-lg font-bold text-gray-900 md:inline">
                         Youloge
@@ -47,15 +47,18 @@
                         <span class="md:hidden">{{ item.label }}</span>
                         <span v-if="!state.collapsed" class="hidden truncate md:inline">{{ item.label }}</span>
                     </router-link>
-                    <div v-if="state.moreOpen && !state.collapsed" class="hidden space-y-1 md:block">
+                    <div v-if="state.moreOpen" class="hidden space-y-1 md:block">
                         <!-- 展开项分隔线,区分更多菜单与上方入口 -->
                         <div class="border-t border-gray-100"></div>
                         <router-link v-for="item in moreMenus" :key="item.path" :to="item.path"
                             class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-500 no-underline hover:bg-gray-100"
-                            :class="{ 'bg-blue-50 font-semibold text-blue-600': isActive(item.path) }"
-                            @click="closeDrawer">
+                            :class="[
+                                state.collapsed ? 'md:justify-center md:px-0' : '',
+                                { 'bg-blue-50 font-semibold text-blue-600': isActive(item.path) },
+                            ]" :title="item.label" @click="closeDrawer">
                             <i :style="useIcon(item.icon, 20)" class="shrink-0"></i>
-                            <span>{{ item.label }}</span>
+                            <span class="md:hidden">{{ item.label }}</span>
+                            <span v-if="!state.collapsed" class="hidden truncate md:inline">{{ item.label }}</span>
                         </router-link>
                     </div>
                     <!-- 手机抽屉内展示更多子菜单 -->
@@ -72,6 +75,7 @@
                     <!-- 更多:展开/收起按钮放在列表后方,双箭头图标表示状态 -->
                     <button type="button"
                         class="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100"
+                        :class="state.collapsed ? 'md:justify-center md:px-0' : ''"
                         :title="state.moreOpen ? '收起更多' : '展开更多'"
                         @click="state.moreOpen = !state.moreOpen">
                         <i :style="useIcon(state.moreOpen ? 'mdi:chevron-double-up' : 'mdi:chevron-double-down', 20)"
@@ -174,7 +178,7 @@ const moreMenus = [
     { label: '邮件 Mail', path: '/mail', icon: 'mdi-light:email' },
     { label: '钱包 Wallet', path: '/wallet', icon: 'mdi-light:wallet' },
     { label: '密钥 Apikey', path: '/apikey', icon: 'mdi-light:lock' },
-    { label: '账单 Billing', path: '/billing', icon: 'mdi-light:format-list-bulleted' },
+    { label: '订单 Orders', path: '/orders', icon: 'mdi-light:cart' },
     { label: '关于 About', path: '/about', icon: 'mdi-light:information' },
 ];
 // 是否登录

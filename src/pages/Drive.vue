@@ -16,6 +16,9 @@
             <button type="submit"
                 class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
         </form>
+        <button type="button"
+            class="shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700"
+            v-login="() => state.visible = true">发布资源</button>
     </header>
     <!-- 云盘资源列表 -->
     <div class="mx-auto mt-8 max-w-3xl px-4 sm:px-6 md:px-8">
@@ -36,6 +39,8 @@
             </div>
         </div>
     </div>
+    <!-- 发布资源窗口:草稿由 storeDrive 维护 -->
+    <DriftDrive v-model:visible="state.visible" @published="loadList" />
 </template>
 <script setup>
 // 公共云盘页:顶部菜单栏(含搜索框) + 资源列表
@@ -50,6 +55,7 @@ const state = reactive({
     ],
     list: [],
     loading: true,
+    visible: false,
 }), { keyword, tab, tabs, list, loading } = toRefs(state);
 const route = useRoute();
 const router = useRouter();

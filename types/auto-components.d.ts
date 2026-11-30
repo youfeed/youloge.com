@@ -10,6 +10,7 @@ declare module 'vue' {
     DraftFeed: typeof import('./../src/components/DraftFeed.vue')['default']
     DraftNews: typeof import('./../src/components/DraftNews.vue')['default']
     DraftNote: typeof import('./../src/components/DraftNote.vue')['default']
+    DriftDrive: typeof import('./../src/components/DriftDrive.vue')['default']
     GenImage: typeof import('./../src/components/GenImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

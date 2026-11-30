@@ -81,8 +81,8 @@ export default [
             title: '钱包零钱',
             name: 'wallet'
           },{
-            title: '消费账单',
-            name: 'billing'
+            title: '我的订单',
+            name: 'orders'
           }
         ]
     }

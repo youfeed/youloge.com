@@ -20,10 +20,10 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1 hover:bg-gray-300 rounded-full px-2 py-1 cursor-pointer">
+        <router-link to="/orders" class="flex items-center gap-1 hover:bg-gray-300 rounded-full px-2 py-1">
           <you-svg name="tdesign:add" size="12"></you-svg>
           我的订单
-        </div>
+        </router-link>
         <you-profile></you-profile>
       </div>
     </div>

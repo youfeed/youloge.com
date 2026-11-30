@@ -142,6 +142,7 @@
     "send": true,
     "state": true,
     "storeFeed": true,
-    "storeNews": true
+    "storeNews": true,
+    "storeDrive": true
   }
 }

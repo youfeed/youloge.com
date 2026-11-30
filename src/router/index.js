@@ -36,7 +36,8 @@ const routes = [
   { path: '/apikey', component: view('Apikey'), meta: { title: '开发密钥 - Youloge.com' } },
   { path: '/wallet', component: view('Wallet'), meta: { title: '我的钱包 - Youloge.com' } },
   { path: '/mail', component: view('Mail') },
-  { path: '/billing', component: view('Billing'), meta: { title: '消费账单 - Youloge.com' } },
+  { path: '/orders', component: view('Orders'), meta: { title: '我的订单 - Youloge.com' } },
+  { path: '/billing', redirect: '/orders' },
   // 公共个人中心:父路由展示资料,子路由展示该用户的内容列表
   { path: '/:user', component: view('UserIndex'), children: [
     { path: '', component: view('UserProfile') },
