@@ -174,7 +174,7 @@
                 class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-gray-500 sm:flex-row sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-start">
                     <span>© {{ year }} Youloge.com 版权所有</span>
-                    <a href="https://beian.miit.gov.cn/" class="text-gray-500 no-underline hover:text-blue-600">
+                    <a href="https://beian.miit.gov.cn/" class="text-gray-500 no-underline hover:text-blue-600" target="_blank">
                         皖ICP备19004549号
                     </a>
                     <span>皖公安备 34112402000344</span>

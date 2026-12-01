@@ -45,15 +45,46 @@
                         <div class="mt-2 text-2xl font-semibold text-gray-900">{{ formatNumber(overage.integral) }}</div>
                     </div>
                 </div>
-                <!-- 充值入口 -->
-                <div class="flex items-center justify-between gap-3 border-t border-gray-100 px-6 py-5">
-                    <div class="min-w-0">
-                        <div class="text-sm font-medium text-gray-900">海外账户·大额充值</div>
-                        <div class="mt-1 text-xs text-gray-500">1:1 比例充值为 # RGB</div>
-                    </div>
+                <!-- 充值入口:折叠面板,默认展开 -->
+                <div class="border-t border-gray-100">
                     <button type="button"
-                        class="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-                        @click="onCharge">账户充值</button>
+                        class="flex w-full items-center justify-between gap-3 bg-blue-50/60 px-6 py-4 text-left hover:bg-blue-50"
+                        :aria-expanded="chargeOpen" @click="toggleCharge">
+                        <span class="flex min-w-0 items-center gap-2">
+                            <i :style="useIcon(chargeOpen ? 'mdi:chevron-down' : 'mdi:chevron-right', 18)"
+                                class="shrink-0 text-blue-500"></i>
+                            <span class="text-sm font-semibold text-blue-700">账户充值</span>
+                            <span class="shrink-0 rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-medium leading-none text-white">充值入口</span>
+                            <span class="hidden truncate text-xs text-gray-500 sm:inline">海外账户·大额充值: 请联系客服</span>
+                        </span>
+                        <span class="shrink-0 text-sm font-semibold text-blue-700">￥{{ charge.money }}</span>
+                    </button>
+                    <div v-if="chargeOpen" class="px-6 pb-5">
+                        <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3">
+                            <div class="min-w-0">
+                                <div class="text-xs text-gray-500">充值金额</div>
+                                <div class="mt-1 text-2xl font-bold text-red-500">￥{{ charge.money }}</div>
+                            </div>
+                            <button type="button"
+                                class="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+                                @click="onConfirm">立即充值</button>
+                        </div>
+                        <div class="mt-4">
+                            <div class="mb-2 text-sm font-medium text-gray-900">选择金额</div>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button v-for="item in charge.preset" :key="item" type="button"
+                                    class="rounded-md border px-2 py-1.5 text-sm transition-colors"
+                                    :class="charge.money === item
+                                        ? 'border-blue-600 bg-blue-600 text-white'
+                                        : 'border-gray-300 text-gray-700 hover:bg-gray-50'"
+                                    @click="chooseAmount(item)">{{ item }}</button>
+                                <input v-model="charge.money" type="number" min="1" step="0.01"
+                                    class="min-w-0 rounded-md border border-gray-300 px-2 py-1.5 text-center text-sm text-gray-700 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                                    placeholder="自定义" />
+                            </div>
+                        </div>
+                        <p class="mt-3 text-xs text-gray-500">充值说明：1:1 比例充值为 # RGB。</p>
+                    </div>
                 </div>
             </section>
             <!-- 消费账单:折叠面板,首次展开才加载 -->
@@ -137,42 +168,20 @@
                 </div>
             </section>
         </div>
-        <!-- 充值弹窗 -->
-        <YouDialog v-model:visible="visible" title="账户充值" confirm="充值下单" @confirm="onConfirm">
-            <div class="space-y-5 p-2">
-                <div>
-                    <div class="text-sm font-medium text-gray-900">充值金额</div>
-                    <div class="mt-2 text-2xl font-bold text-red-500">￥{{ charge.money }}</div>
-                </div>
-                <div>
-                    <div class="mb-2 text-sm font-medium text-gray-900">选择金额</div>
-                    <div class="flex flex-wrap gap-2">
-                        <button v-for="item in charge.preset" :key="item" type="button"
-                            class="rounded-md border px-4 py-2 text-sm transition-colors"
-                            :class="charge.money === item
-                                ? 'border-blue-600 bg-blue-600 text-white'
-                                : 'border-gray-300 text-gray-700 hover:bg-gray-50'"
-                            @click="chooseAmount(item)">{{ item }}</button>
-                    </div>
-                </div>
-                <input v-model="charge.money" type="number" min="1" step="0.01"
-                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                    placeholder="自定义金额" />
-                <p class="text-xs text-gray-500">充值说明：1:1 比例充值为 # RGB。</p>
-            </div>
-        </YouDialog>
     </div>
 </template>
 <script setup>
 // 我的钱包页:资产展示、刷新与扫码充值
+const stateProfile = storeProfile();
 const state = reactive({
     loading: false,
     loaded: false,
     error: '',
-    visible: false,
+    // 充值折叠面板:默认展开
+    chargeOpen: true,
     charge: {
         money: '100.00',
-        preset: ['10.00', '30.00', '88.00', '100.00', '300.00', '618.00'],
+        preset: ['10.00', '30.00', '50.00', '88.00', '100.00', '300.00', '618.00'],
     },
     overage: {
         amount: 0,
@@ -191,7 +200,7 @@ const state = reactive({
         next_cursor: '',
     },
 });
-const { loading, loaded, error, visible, charge, overage, billingOpen, billingLoading, billingError, billingList } = toRefs(state);
+const { loading, loaded, error, chargeOpen, charge, overage, billingOpen, billingLoading, billingError, billingList } = toRefs(state);
 // 数字格式化:保留两位小数并加千分位
 const formatNumber = (value) => Number(value || 0).toLocaleString('zh-CN', {
     minimumFractionDigits: 2,
@@ -296,40 +305,72 @@ const loadOverage = () => {
         state.loading = false;
     });
 };
+// 切换充值折叠面板
+const toggleCharge = () => {
+    state.chargeOpen = !state.chargeOpen;
+};
 // 选择预设金额
 const chooseAmount = (item) => {
     state.charge.money = item;
 };
-// 打开充值弹窗
-const onCharge = () => {
-    state.visible = true;
-};
-// 提交充值下单
+// 提交充值:生成支付链接;微信/支付宝内直接跳转,其他环境展示二维码
 const onConfirm = () => {
-    apiFetch('wallet/charge', {
-        type: 'wechat',
-        money: {
-            symbol: 'RGB',
-            amount: state.charge.money,
-        },
-        remark: '账户充值',
-    }).then((result) => {
-        showQrcode(result?.href);
-    }).catch((err) => {
-        useMessage().error(err?.message ?? '充值下单失败');
-    });
+    const uuid = String(stateProfile.uuid ?? '').trim();
+    const amount = Number(state.charge.money);
+    if (!uuid) {
+        useMessage().error('请先登录后再充值');
+        return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+        useMessage().error('请输入有效充值金额');
+        return;
+    }
+    const amountText = String(amount);
+    const payUrl = `https://open.youloge.com/pay.html?uuid=${uuid}&amount=${amountText}`;
+    const agent = userAgent();
+    if (agent.isWeChat || agent.isAlipay) {
+        window.open(`https://open.youloge.com/uuid=${uuid}&amount=${amountText}`, '_blank', 'noopener,noreferrer');
+        useMessage().info('已在新窗口打开支付页面');
+        return;
+    }
+    showQrcode(payUrl, amountText);
 };
 // 显示支付二维码,用户确认后刷新余额
-const showQrcode = (href) => {
+const showQrcode = (href, amountText) => {
     if (!href) {
         useMessage().error('未获取到支付链接');
         return;
     }
-    useQrcode(href, { width: 180, height: 180 }).then((canvas) => {
-        canvas.classList.add('mx-auto');
+    useQrcode(href, { width: 220, height: 220 }).then((canvas) => {
+        // 二维码弹窗内容:金额卡片 + 二维码 + 支付提示 + 直达链接
+        const content = document.createElement('div');
+        content.className = 'flex flex-col items-center gap-4';
+        const amountBox = document.createElement('div');
+        amountBox.className = 'w-full rounded-lg bg-blue-50 px-4 py-3 text-center';
+        const amountLabel = document.createElement('div');
+        amountLabel.className = 'text-xs text-blue-600';
+        amountLabel.textContent = '充值金额';
+        const amountValue = document.createElement('div');
+        amountValue.className = 'mt-1 text-2xl font-bold text-blue-700';
+        amountValue.textContent = `￥${amountText}`;
+        amountBox.append(amountLabel, amountValue);
+        const qrBox = document.createElement('div');
+        qrBox.className = 'rounded-xl border border-gray-200 bg-white p-3 shadow-sm';
+        canvas.classList.add('block', 'mx-auto', 'rounded');
+        qrBox.appendChild(canvas);
+        const tip = document.createElement('p');
+        tip.className = 'text-center text-xs leading-5 text-gray-500';
+        tip.textContent = '请使用微信或支付宝扫码支付，支付完成后点击“我已充值”刷新余额。';
+        const link = document.createElement('a');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'text-center text-xs text-blue-600 hover:underline';
+        link.textContent = '打开支付链接';
+        content.append(amountBox, qrBox, tip, link);
         useDialog({
             title: '账户充值（扫码）',
-            content: canvas,
+            content,
             confirm: '我已充值',
         }).then(() => {
             loadOverage();
