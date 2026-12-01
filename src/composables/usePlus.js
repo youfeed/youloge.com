@@ -28,11 +28,11 @@ export default (traget, options = {}) => {
     EVENTS['fragme'].remove(); EVENTS[HASH] = null;
     window.removeEventListener('message', onMessage);
   };
-  const preCheck = () => {
-    fetch(URL, { method: 'HEAD' }).then(({ status }) => {
-      status === 200 || (EVENTS[HASH].reject('Youloge.Plus.URL is not available'), onDestroy())
-    })
-  }; preCheck();
+  // const preCheck = () => {
+  //   fetch(URL, { method: 'HEAD' }).then(({ status }) => {
+  //     status === 200 || (EVENTS[HASH].reject('Youloge.Plus.URL is not available'), onDestroy())
+  //   })
+  // }; preCheck();
   const onMessage = ({ origin, data, source }) => {
     const [keys] = Object.keys(data), { method, params } = data[keys] || {};
     if (method && URL.startsWith(origin) && keys === HASH) {

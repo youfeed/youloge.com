@@ -23,7 +23,6 @@ declare module 'vue' {
     YouEditor: typeof import('./../src/components/YouEditor.vue')['default']
     YouFollow: typeof import('./../src/components/YouFollow.vue')['default']
     YouGuide: typeof import('./../src/components/YouGuide.vue')['default']
-    YouImage: typeof import('./../src/components/YouImage.vue')['default']
     YouKeyboard: typeof import('./../src/components/YouKeyboard.vue')['default']
     YouLayout: typeof import('./../src/components/YouLayout.vue')['default']
     YouLoading: typeof import('./../src/components/YouLoading.vue')['default']
