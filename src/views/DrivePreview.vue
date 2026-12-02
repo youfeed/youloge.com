@@ -61,13 +61,14 @@
                                         {{ data.title }}
                                     </h1>
                                     <div class="mt-3 flex flex-wrap items-center gap-2 border-b border-gray-100 pb-4">
-                                        <img v-if="data.account?.avatar" :src="useImage(data.account.avatar, 80)" alt="头像"
-                                            class="h-7 w-7 shrink-0 rounded-full" />
+                                        <img v-if="data.account?.avatar" :src="useImage(data.account.avatar, 80)"
+                                            alt="头像" class="h-7 w-7 shrink-0 rounded-full" />
                                         <router-link v-if="data.account?.user" :to="`/${data.account.user}`"
                                             class="min-w-0 truncate text-sm text-gray-700 no-underline hover:text-blue-600">
                                             {{ data.account?.name }}@{{ data.account?.user }}
                                         </router-link>
-                                        <span v-else class="truncate text-sm text-gray-700">{{ data.account?.name || '匿名用户' }}</span>
+                                        <span v-else class="truncate text-sm text-gray-700">{{ data.account?.name ||
+                                            '匿名用户' }}</span>
                                         <span class="ml-auto shrink-0 text-xs text-gray-400">{{ data.created }}</span>
                                     </div>
                                     <div v-if="data.description"
@@ -91,20 +92,31 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
-                                        <span class="max-w-full truncate sm:max-w-[55%]" :title="data.etag">{{ data.etag }}</span>
+                                    <div
+                                        class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+                                        <span class="max-w-full truncate sm:max-w-[55%]" :title="data.etag">{{ data.etag
+                                            }}</span>
                                         <span>{{ data.updated }}</span>
                                     </div>
                                 </div>
-                                <!-- 底部:左侧价格,右侧购买按钮 -->
-                                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                                <!-- 底部:左侧价格,右侧购买入口或剩余下载时间 -->
+                                <div
+                                    class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
                                     <div class="min-w-0">
                                         <div class="text-xs text-gray-500">售价</div>
-                                        <div class="mt-1 text-2xl font-bold text-red-500 sm:text-3xl">#{{ data.amount }} RGB</div>
+                                        <div class="mt-1 text-2xl font-bold text-red-500 sm:text-3xl">#{{ data.amount }}
+                                            RGB</div>
                                     </div>
-                                    <button v-login:click="onDownload" v-ripple type="button"
+                                    <div v-if="hasExpire"
+                                        class="shrink-0 rounded-lg bg-emerald-50 px-5 py-3 text-emerald-700">
+                                        <div class="text-xs">剩余下载时间</div>
+                                        <div class="mt-1 text-sm font-semibold tabular-nums">{{ expireText }}</div>
+                                        <button v-login:click="onDownload" v-ripple type="button"
+                                            class="mt-2 text-xs text-emerald-700 hover:underline">立即下载</button>
+                                    </div>
+                                    <button v-else v-login:click="onBuyDrive" v-ripple type="button"
                                         class="shrink-0 rounded-lg bg-blue-600 px-5 py-3 text-left text-white shadow-sm hover:bg-blue-700">
-                                        <div class="text-sm font-semibold">立即下载</div>
+                                        <div class="text-sm font-semibold">立即购买</div>
                                         <div class="mt-1 text-xs text-blue-100">购买后24小时内 无限制下载</div>
                                     </button>
                                 </div>
@@ -131,12 +143,14 @@
                             <div class="overflow-hidden">
                                 <div class="border-t border-gray-100">
                                     <div v-if="materialList.length" class="divide-y divide-gray-100">
-                                        <div v-for="(item, index) in materialList" :key="`${materialKey(item)}-${index}`"
+                                        <div v-for="(item, index) in materialList"
+                                            :key="`${materialKey(item)}-${index}`"
                                             class="flex items-center gap-2.5 px-4 py-3 sm:gap-3 sm:px-5">
                                             <img :src="useImage(`/${materialMime(item)}`, 80)" alt="文件类型"
                                                 class="h-8 w-8 shrink-0 rounded sm:h-9 sm:w-9" />
                                             <div class="min-w-0 flex-1">
-                                                <div class="truncate text-sm text-gray-800">{{ materialLabel(item) }}</div>
+                                                <div class="truncate text-sm text-gray-800">{{ materialLabel(item) }}
+                                                </div>
                                                 <div class="mt-1 text-xs text-gray-400">{{ materialMeta(item) }}</div>
                                             </div>
                                             <button v-login:click="onDownload(item)" v-ripple type="button"
@@ -177,7 +191,12 @@ const state = reactive({
     activeImage: '',
     // 资源文件面板:默认折叠
     materialOpen: false,
-}), { err, msg, data, qrcode, uuid, activeImage, materialOpen } = toRefs(state);
+    // 下载有效期与倒计时基准
+    expireAt: 0,
+    now: Math.floor(Date.now() / 1000),
+}), { err, msg, data, qrcode, uuid, activeImage, materialOpen, expireAt, now } = toRefs(state);
+// 倒计时定时器
+let expireTimer = null;
 // 提取图片标识:优先 etag,兼容字符串与 uuid
 const pickImageKey = (value) => {
     if (typeof value === 'string') {
@@ -216,12 +235,54 @@ const materialMeta = (item) => {
     const type = !mime || mime === 'drive' ? '文件' : (mime.split('/')[1] ?? mime).toUpperCase();
     return `${useBytes(size)} · ${type}`;
 };
+// 是否存在有效下载期
+const hasExpire = computed(() => state.expireAt > now.value);
+// 剩余下载时间倒计时
+const expireText = computed(() => {
+    const remain = Math.max(0, state.expireAt - now.value);
+    const days = Math.floor(remain / 86400);
+    const hours = Math.floor((remain % 86400) / 3600);
+    const minutes = Math.floor((remain % 3600) / 60);
+    const seconds = remain % 60;
+    const pad = (value) => String(value).padStart(2, '0');
+    const clock = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    return days > 0 ? `${days}天 ${clock}` : clock;
+});
+// 解析有效期:兼容秒/毫秒时间戳与 remain 秒数
+const resolveExpireAt = (result) => {
+    const remain = Number(result?.remain ?? result?.data?.remain ?? 0);
+    if (Number.isFinite(remain) && remain > 0) {
+        return Math.floor(Date.now() / 1000) + remain;
+    }
+    const raw = result?.expire ?? result?.data?.expire ?? result?.expired_at ?? result?.data?.expired_at ?? result;
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value <= 0) {
+        return 0;
+    }
+    return value > 1e12 ? Math.floor(value / 1000) : Math.floor(value);
+};
+// 登录后查询当前商品下载有效期
+const loadExpire = async () => {
+    state.expireAt = 0;
+    const account = useAuth();
+    if (!account?.access_token) {
+        return;
+    }
+    try {
+        const result = await apiFetch('drive/expire', { uuid: state.uuid });
+        state.expireAt = resolveExpireAt(result);
+    } catch {
+        state.expireAt = 0;
+    }
+};
 // 加载资源信息
 const loadMetadata = () => {
-    apiFetch('drive/info', { uuid: state.uuid }).then((result) => {
+    apiFetch('drive/info', { uuid: state.uuid }).then(async (result) => {
         state.err = 200;
         state.data = result || {};
         state.activeImage = galleryKeys.value[0] || '';
+        // 资源信息加载成功后查询登录用户的下载有效期
+        await loadExpire();
     }).catch((error) => {
         state.err = 404;
         state.msg = error?.message ?? '资源加载失败';
@@ -232,17 +293,20 @@ const onBuyDrive = () => {
     const local = crypto.randomUUID();
     youPlus.usePayment({
         local,
+        method: 'drive',
         attach: `drive.${state.uuid}.${stateProfile.uuid}`,
         notify: 'https://admin.youloge.com/payment/drive',
-        payer: {
-            uuid: stateProfile.uuid,
-        },
-        payee: {
-            type: 'drive',
-            uuid: state.uuid,
-        },
-    }).then(() => {
+        payer: stateProfile.uuid,
+        payee: [
+            {
+                uuid: +state.uuid,
+                value: 1,
+            }
+        ],
+    }).then(async () => {
         useMessage().success('购买成功');
+        // 购买成功后刷新有效期,再触发下载
+        await loadExpire();
         onDownload();
     }).catch((error) => {
         useMessage().error(error?.message ?? '购买失败');
@@ -305,5 +369,15 @@ onMounted(() => {
     state.uuid = String(route.params.uuid ?? '');
     loadMetadata();
     createQrcode();
+    // 每秒刷新倒计时基准
+    expireTimer = window.setInterval(() => {
+        state.now = Math.floor(Date.now() / 1000);
+    }, 1000);
+});
+onUnmounted(() => {
+    if (expireTimer) {
+        window.clearInterval(expireTimer);
+        expireTimer = null;
+    }
 });
 </script>
