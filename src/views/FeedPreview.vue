@@ -74,8 +74,10 @@
                 </div>
             </article>
             <!-- 评论区:按 tweet 类型加载当前贴文的留言 -->
-            <YouDiscuss v-if="info.uuid" :key="discussUuid" type="tweet" :uuid="discussUuid"
-                :cursor="discussCursor" class="mt-6" />
+            <section v-if="info.uuid" class="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                <YouDiscuss :key="`${discussRoot}-${discussType}-${discussUuid}-${discussCursor}`" :root="discussRoot"
+                    :type="discussType" :uuid="discussUuid" :cursor="discussCursor" />
+            </section>
             <div v-if="!loading && !error && !info.uuid" class="py-16 text-center text-sm text-gray-400">
                 未找到贴文
             </div>
@@ -144,8 +146,15 @@ const isPreview = computed(() => params.value.id !== undefined && params.value.i
 const detailPath = computed(() => `/${authorUser.value}/feed/${params.value.uuid ?? ''}`);
 // 作者用户名
 const authorUser = computed(() => info.value.account?.user ?? params.value.user ?? 'youloge');
-// 评论组件使用的贴文 UUID
-const discussUuid = computed(() => String(params.value.uuid ?? info.value.uuid ?? ''));
+// 评论区 root:当前页面 uuid
+const discussRoot = computed(() => String(params.value.uuid ?? ''));
+// 评论区 type:owner_type 取最后一个单词,如 app\model\Feed 转为 feed
+const discussType = computed(() => {
+    const ownerType = String(info.value.owner_type ?? 'feed');
+    return ownerType.split('\\').pop()?.toLowerCase() || 'feed';
+});
+// 评论区 uuid:资源 owner_id,兼容 discuss/info 返回的 uuid
+const discussUuid = computed(() => String(info.value.owner_id ?? info.value.uuid ?? params.value.uuid ?? ''));
 // 评论初始游标:支持从 query 指定 cursor
 const discussCursor = computed(() => String(route.query.cursor ?? ''));
 // 正文:兼容字符串与富文本块数组

@@ -65,8 +65,9 @@
                     </div>
                 </article>
                 <!-- 评论区 -->
-                <YouDiscuss :key="discussUuid" type="article" :uuid="discussUuid" :cursor="discussCursor"
-                    class="mt-6" />
+                <section class="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                    <YouDiscuss :key="discussUuid" type="article" :uuid="discussUuid" :cursor="discussCursor" />
+                </section>
             </template>
             <div v-else class="py-20 text-center text-sm text-gray-400">未找到文章</div>
         </main>

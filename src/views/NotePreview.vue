@@ -67,12 +67,12 @@
                             class="h-40 w-full rounded-md object-cover" />
                     </div>
                 </div>
-                <!-- 评论 -->
-                <section class="border-t border-gray-100 bg-gray-50 px-5 py-5 sm:px-8">
-                    <YouDiscuss :key="discussUuid" type="notes" :uuid="discussUuid" :cursor="discussCursor" />
-                </section>
             </article>
-            <div v-else class="py-20 text-center text-sm text-gray-400">未找到笔记</div>
+            <!-- 评论区 -->
+            <section v-if="info.uuid" class="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                <YouDiscuss :key="discussUuid" type="notes" :uuid="discussUuid" :cursor="discussCursor" />
+            </section>
+            <div v-else-if="!loading && !error && !info.uuid" class="py-20 text-center text-sm text-gray-400">未找到笔记</div>
         </main>
     </div>
 </template>

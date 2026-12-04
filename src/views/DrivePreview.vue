@@ -168,7 +168,8 @@
                     <!-- 评论 -->
                     <section
                         class="order-3 min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 lg:col-start-1 lg:row-start-2">
-                        <you-discuss type="drive" :uuid="uuid"></you-discuss>
+                        <you-discuss :key="`${discussRoot}-${discussType}-${discussUuid}`" :root="discussRoot"
+                            :type="discussType" :uuid="discussUuid"></you-discuss>
                     </section>
                 </div>
             </div>
@@ -235,6 +236,15 @@ const materialMeta = (item) => {
     const type = !mime || mime === 'drive' ? '文件' : (mime.split('/')[1] ?? mime).toUpperCase();
     return `${useBytes(size)} · ${type}`;
 };
+// 评论区 root:当前页面 uuid
+const discussRoot = computed(() => String(state.uuid ?? ''));
+// 评论区 type:owner_type 取最后一个单词,如 app\model\Drive 转为 drive
+const discussType = computed(() => {
+    const ownerType = String(data.value.owner_type ?? 'drive');
+    return ownerType.split('\\').pop()?.toLowerCase() || 'drive';
+});
+// 评论区 uuid:资源 owner_id,兼容详情页返回的 uuid
+const discussUuid = computed(() => String(data.value.uuid ?? state.uuid ?? ''));
 // 是否存在有效下载期
 const hasExpire = computed(() => state.expireAt > now.value);
 // 剩余下载时间倒计时

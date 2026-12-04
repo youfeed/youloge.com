@@ -216,7 +216,6 @@ declare module 'vue' {
     readonly storeChat: UnwrapRef<typeof import('../src/stores/storeChat.js')['default']>
     readonly storeDrive: UnwrapRef<typeof import('../src/stores/storeDrive.js')['default']>
     readonly storeFeed: UnwrapRef<typeof import('../src/stores/storeFeed.js')['default']>
-    readonly storeMenu: UnwrapRef<typeof import('../src/stores/storeMenu.js')['default']>
     readonly storeNews: UnwrapRef<typeof import('../src/stores/storeNews.js')['default']>
     readonly storeNote: UnwrapRef<typeof import('../src/stores/storeNote.js')['default']>
     readonly storeProfile: UnwrapRef<typeof import('../src/stores/storeProfile.js')['default']>

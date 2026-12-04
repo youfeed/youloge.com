@@ -1,7 +1,8 @@
 ﻿<script setup>
 
 const props = defineProps({
-  type: { type: String, required: true, validator: (val) => ['notes', 'drive', 'goods', 'article', 'tweet', 'video'].includes(val) },
+  type: { type: String, required: true, validator: (val) => ['notes', 'drive', 'goods', 'article', 'account', 'video', 'feed'].includes(val) },
+  root: { type: String, default: 0 },
   uuid: { type: String, required: true },
   cursor: { type: String, default: '' }
 })
@@ -14,6 +15,7 @@ const state = reactive({
   cursor: props.cursor || null,
   hasMore: false
 })
+const stateProfile = storeProfile()
 
 // 评论框内容
 const content = ref('')
@@ -25,7 +27,7 @@ const fetchList = async (append = false) => {
   if (state.loading) return
   state.loading = true
   try {
-    const params = { root: 0, uuid: props.uuid }
+    const params = { root: props.root, uuid: props.uuid }
     if (append && state.cursor) params.cursor = state.cursor
 
     const res = await apiFetch(`/discuss/${props.type}`, params)
@@ -96,8 +98,7 @@ const submitComment = async () => {
     useMessage().warning('请输入评论内容')
     return
   }
-  const profile = useAccount()
-  if (!profile?.access_token) {
+  if (!stateProfile?.access_token) {
     useMessage().warning('请先登录后再评论')
     return
   }
