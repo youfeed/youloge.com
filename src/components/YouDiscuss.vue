@@ -179,7 +179,7 @@ fetchList()
             class="w-7 h-7 rounded-full object-cover shrink-0 bg-gray-100" />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-medium text-gray-800">{{ item.name }}</span>
+              <span class="text-xs font-medium text-gray-800">{{ item.account.name }}</span>
               <span class="text-[11px] text-gray-400">{{ useTimeago(item.created) }}</span>
             </div>
             <p class="text-xs text-gray-600 mt-0.5 leading-relaxed break-words">{{ item.content }}</p>
