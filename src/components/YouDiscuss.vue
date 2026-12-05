@@ -21,6 +21,12 @@ const stateProfile = storeProfile()
 const content = ref('')
 // 提交中
 const submitting = ref(false)
+// 评论输入框引用:登录后自动聚焦
+const commentInput = ref(null)
+// 未登录点击登录后的回调:登录成功后聚焦输入框
+const onLogin = () => {
+  nextTick(() => commentInput.value?.focus())
+}
 
 // 加载评论列表
 const fetchList = async (append = false) => {
@@ -227,10 +233,10 @@ fetchList()
       </div>
     </div>
 
-    <!-- 评论输入框（任何状态下都展示） -->
+    <!-- 评论输入框:登录后展示,未登录引导登录 -->
     <div class="mt-4 border-t border-slate-100 pt-4">
-      <div class="flex gap-3">
-        <textarea rows="2" v-model="content" :disabled="submitting" placeholder="说点什么..."
+      <div v-if="stateProfile?.access_token" class="flex gap-3">
+        <textarea ref="commentInput" rows="2" v-model="content" :disabled="submitting" placeholder="说点什么..."
           class="flex-1 resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 disabled:bg-slate-50 disabled:cursor-not-allowed"></textarea>
         <button @click="submitComment" :disabled="submitting || !content.trim()"
           class="self-end px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5">
@@ -241,6 +247,10 @@ fetchList()
           {{ submitting ? '发表中…' : '发表评论' }}
         </button>
       </div>
+      <button v-else v-login="onLogin" type="button"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500 transition-colors hover:border-indigo-300 hover:text-indigo-600">
+        请先登录
+      </button>
     </div>
   </div>
 </template>
