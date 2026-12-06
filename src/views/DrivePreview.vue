@@ -111,7 +111,7 @@
                                         class="shrink-0 rounded-lg bg-emerald-50 px-5 py-3 text-emerald-700">
                                         <div class="text-xs">剩余下载时间</div>
                                         <div class="mt-1 text-sm font-semibold tabular-nums">{{ expireText }}</div>
-                                        <button v-login:click="onDownload" v-ripple type="button"
+                                        <button v-login:click="()=>onDownload" v-ripple type="button"
                                             class="mt-2 text-xs text-emerald-700 hover:underline">立即下载</button>
                                     </div>
                                     <button v-else v-login:click="onBuyDrive" v-ripple type="button"
@@ -124,46 +124,41 @@
                         </div>
                     </section>
                     <!-- 资源文件:默认折叠 -->
-                    <section
-                        class="order-2 min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm lg:col-start-2 lg:row-start-2">
-                        <button type="button"
-                            class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50 sm:px-5 sm:py-4"
-                            :aria-expanded="materialOpen" @click="toggleMaterial">
-                            <span class="flex min-w-0 items-center gap-2">
-                                <i :style="useIcon(materialOpen ? 'mdi:chevron-down' : 'mdi:chevron-right', 18)"
-                                    class="shrink-0 text-gray-400"></i>
-                                <i :style="useIcon('mdi:file-outline', 18)" class="shrink-0 text-gray-400"></i>
-                                <span class="text-sm font-semibold text-gray-900">资源文件</span>
-                            </span>
-                            <span class="text-xs text-gray-400">共 {{ materialList.length }} 个</span>
-                        </button>
-                        <!-- 默认收起,展开时由内容自动撑开高度 -->
-                        <div class="grid transition-[grid-template-rows] duration-200 ease-out"
-                            :class="materialOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
-                            <div class="overflow-hidden">
-                                <div class="border-t border-gray-100">
-                                    <div v-if="materialList.length" class="divide-y divide-gray-100">
-                                        <div v-for="(item, index) in materialList"
-                                            :key="`${materialKey(item)}-${index}`"
-                                            class="flex items-center gap-2.5 px-4 py-3 sm:gap-3 sm:px-5">
-                                            <img :src="useImage(`/${materialMime(item)}`, 80)" alt="文件类型"
-                                                class="h-8 w-8 shrink-0 rounded sm:h-9 sm:w-9" />
-                                            <div class="min-w-0 flex-1">
-                                                <div class="truncate text-sm text-gray-800">{{ materialLabel(item) }}
-                                                </div>
-                                                <div class="mt-1 text-xs text-gray-400">{{ materialMeta(item) }}</div>
+                    <section class="order-2 min-w-0 lg:col-start-2 lg:row-start-2">
+                        <details :open="materialOpen"
+                            class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                            @toggle="onMaterialToggle">
+                            <summary
+                                class="flex w-full cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50 sm:px-5 sm:py-4 [&::-webkit-details-marker]:hidden">
+                                <span class="flex min-w-0 items-center gap-2">
+                                    <i :style="useIcon(materialOpen ? 'mdi:chevron-down' : 'mdi:chevron-right', 18)"
+                                        class="shrink-0 text-gray-400"></i>
+                                    <i :style="useIcon('mdi:file-outline', 18)" class="shrink-0 text-gray-400"></i>
+                                    <span class="text-sm font-semibold text-gray-900">资源文件</span>
+                                </span>
+                                <span class="text-xs text-gray-400">共 {{ materialList.length }} 个</span>
+                            </summary>
+                            <div class="border-t border-gray-100">
+                                <div v-if="materialList.length" class="divide-y divide-gray-100">
+                                    <div v-for="(item, index) in materialList" :key="`${materialKey(item)}-${index}`"
+                                        class="flex items-center gap-2.5 px-4 py-3 sm:gap-3 sm:px-5">
+                                        <img :src="useImage(`/${materialMime(item)}`, 80)" alt="文件类型"
+                                            class="h-8 w-8 shrink-0 rounded sm:h-9 sm:w-9" />
+                                        <div class="min-w-0 flex-1">
+                                            <div class="truncate text-sm text-gray-800">{{ materialLabel(item) }}
                                             </div>
-                                            <button v-login:click="onDownload(item)" v-ripple type="button"
-                                                class="flex shrink-0 items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1.5 text-xs text-blue-600 hover:bg-blue-50">
-                                                <i :style="useIcon('mdi:download', 14)"></i>
-                                                下载
-                                            </button>
+                                            <div class="mt-1 text-xs text-gray-400">{{ materialMeta(item) }}</div>
                                         </div>
+                                        <button v-login:click="()=>onDownload(item)" v-ripple type="button"
+                                            class="flex shrink-0 items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1.5 text-xs text-blue-600 hover:bg-blue-50">
+                                            <i :style="useIcon('mdi:download', 14)"></i>
+                                            下载
+                                        </button>
                                     </div>
-                                    <div v-else class="px-4 py-8 text-center text-sm text-gray-400 sm:px-5">暂无资源文件</div>
                                 </div>
+                                <div v-else class="px-4 py-8 text-center text-sm text-gray-400 sm:px-5">暂无资源文件</div>
                             </div>
-                        </div>
+                        </details>
                     </section>
                     <!-- 评论 -->
                     <section
@@ -215,9 +210,9 @@ const galleryKeys = computed(() => {
 });
 // 资源文件列表
 const materialList = computed(() => Array.isArray(data.value.material) ? data.value.material : []);
-// 切换资源文件折叠面板
-const toggleMaterial = () => {
-    state.materialOpen = !state.materialOpen;
+// 资源文件折叠状态:跟随原生 details 同步
+const onMaterialToggle = (event) => {
+    state.materialOpen = event.target.open;
 };
 // 资源文件展示文案
 const materialLabel = (item) => typeof item === 'string'

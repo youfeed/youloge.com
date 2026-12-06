@@ -226,4 +226,10 @@ const onLogin = () => {
         warning(err?.msg ?? '登录失败');
     });
 };
+// 临时测试
+onMounted(()=>{
+    // apiFetch('/search/delete',{type:'drive',method:'all',params:[1004]})
+    apiFetch('/search/stats',{type:'drive'})
+    apiFetch('/search/setting',{type:'drive'})
+})
 </script>
