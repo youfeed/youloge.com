@@ -15,7 +15,8 @@
                     </div>
                     <h1 class="mt-8 text-4xl font-bold leading-tight text-white md:text-6xl">
                         为开发者打造的<br class="hidden md:block" />
-                        <span class="bg-gradient-to-r from-cyan-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
+                        <span
+                            class="bg-gradient-to-r from-cyan-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             可靠基建服务平台
                         </span>
                     </h1>
@@ -40,7 +41,8 @@
                         </a>
                     </div>
                     <!-- 快速统计 -->
-                    <div class="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/5 md:grid-cols-4">
+                    <div
+                        class="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/5 md:grid-cols-4">
                         <div class="px-4 py-5">
                             <div class="text-2xl font-semibold text-white">100M+</div>
                             <div class="mt-1 text-xs text-white/50">注册用户</div>
@@ -70,7 +72,8 @@
                         <span class="block text-sm font-semibold text-gray-900">{{ item.label }}</span>
                         <span class="mt-0.5 block text-xs text-gray-400">{{ item.desc }}</span>
                     </span>
-                    <span class="text-lg text-gray-300 transition group-hover:translate-x-1 group-hover:text-blue-500">→</span>
+                    <span
+                        class="text-lg text-gray-300 transition group-hover:translate-x-1 group-hover:text-blue-500">→</span>
                 </router-link>
             </div>
         </section>
@@ -137,7 +140,8 @@
                     </p>
                     <ul class="mt-6 space-y-3 text-sm text-gray-600">
                         <li v-for="item in advantages" :key="item" class="flex items-start gap-3">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs text-blue-600">✓</span>
+                            <span
+                                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs text-blue-600">✓</span>
                             <span>{{ item }}</span>
                         </li>
                     </ul>
@@ -174,7 +178,8 @@
                 class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-gray-500 sm:flex-row sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-start">
                     <span>© {{ year }} Youloge.com 版权所有</span>
-                    <a href="https://beian.miit.gov.cn/" class="text-gray-500 no-underline hover:text-blue-600" target="_blank">
+                    <a href="https://beian.miit.gov.cn/" class="text-gray-500 no-underline hover:text-blue-600"
+                        target="_blank">
                         皖ICP备19004549号
                     </a>
                     <span>皖公安备 34112402000344</span>
@@ -227,9 +232,10 @@ const onLogin = () => {
     });
 };
 // 临时测试
-onMounted(()=>{
+onMounted(() => {
     // apiFetch('/search/delete',{type:'drive',method:'all',params:[1004]})
-    apiFetch('/search/stats',{type:'drive'})
-    apiFetch('/search/setting',{type:'drive'})
+    apiFetch('/drive/logger', { uuid: 1025 })
+    apiFetch('/search/stats', { type: 'drive' })
+    apiFetch('/search/setting', { type: 'drive' })
 })
 </script>
