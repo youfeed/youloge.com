@@ -79,6 +79,7 @@ declare global {
   const storeProfile: typeof import('../src/stores/storeProfile.js')['default']
   const storeSubscribe: typeof import('../src/stores/storeSubscribe.js')['default']
   const storeToRefs: typeof import('pinia')['storeToRefs']
+  const storeVideo: typeof import('../src/stores/storeVideo.js')['default']
   const tinymce: typeof import('tinymce')['default']
   const toRaw: typeof import('vue')['toRaw']
   const toRef: typeof import('vue')['toRef']
@@ -221,6 +222,7 @@ declare module 'vue' {
     readonly storeProfile: UnwrapRef<typeof import('../src/stores/storeProfile.js')['default']>
     readonly storeSubscribe: UnwrapRef<typeof import('../src/stores/storeSubscribe.js')['default']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
+    readonly storeVideo: UnwrapRef<typeof import('../src/stores/storeVideo.js')['default']>
     readonly tinymce: UnwrapRef<typeof import('tinymce')['default']>
     readonly toRaw: UnwrapRef<typeof import('vue')['toRaw']>
     readonly toRef: UnwrapRef<typeof import('vue')['toRef']>

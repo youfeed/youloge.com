@@ -143,6 +143,7 @@
     "state": true,
     "storeFeed": true,
     "storeNews": true,
-    "storeDrive": true
+    "storeDrive": true,
+    "storeVideo": true
   }
 }

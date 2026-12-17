@@ -16,6 +16,9 @@
             <button type="submit"
                 class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
         </form>
+        <button type="button"
+            class="shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 sm:px-4"
+            v-login="() => visible = true">发布视频</button>
     </header>
     <!-- 视频宫格 -->
     <div class="m-2 sm:m-4 md:m-8">
@@ -40,6 +43,8 @@
             </div>
         </div>
     </div>
+    <!-- 发布视频弹窗 -->
+    <DraftVideo v-model:visible="visible" @published="loadList" />
 </template>
 <script setup>
 // 公共视频页:顶部菜单栏(含搜索框) + 视频宫格
@@ -53,7 +58,8 @@ const state = reactive({
     ],
     list: [],
     loading: true,
-}), { keyword, tab, tabs, list, loading } = toRefs(state);
+    visible: false,
+}), { keyword, tab, tabs, list, loading, visible } = toRefs(state);
 const route = useRoute();
 const router = useRouter();
 // 详情页地址
