@@ -29,16 +29,15 @@
             <div v-for="item in state.list" :key="item.uuid" class="video-card group">
                 <router-link :to="detailPath(item)">
                     <div class="relative mb-3 aspect-video overflow-hidden rounded-lg bg-gray-100">
-                        <img :src="useImage(item.poster, 150)" :alt="item.title"
+                        <img :src="useImage(item.image?.etag, 169)" :alt="item.title"
                             class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                     </div>
                 </router-link>
                 <router-link :to="detailPath(item)"
                     class="mb-1 line-clamp-2 font-medium group-hover:text-blue-600">{{ item.title }}</router-link>
-                <div class="flex items-center text-sm text-gray-500">
+                <div class="flex items-center gap-2 text-sm text-gray-500">
                     <span class="line-clamp-1">{{ authorName(item) }}</span>
-                    <span class="mx-2">•</span>
-                    <span>{{ item.views }}次观看</span>
+                    <span class="shrink-0 text-xs text-gray-400">{{ useTimeago(item.updated ?? item.created) }}</span>
                 </div>
             </div>
         </div>
@@ -64,8 +63,8 @@ const route = useRoute();
 const router = useRouter();
 // 详情页地址
 const detailPath = (item) => `/${item.user ?? item.account?.user ?? 'youloge'}/video/${item.uuid}`;
-// 作者昵称
-const authorName = (item) => item.account?.name ?? '';
+// 发布人昵称
+const authorName = (item) => item.account?.name ?? 'Youloge 用户';
 // 加载视频列表
 const loadList = () => {
     state.loading = true;
