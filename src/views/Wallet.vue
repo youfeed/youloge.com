@@ -78,8 +78,8 @@
                                         ? 'border-blue-600 bg-blue-600 text-white'
                                         : 'border-gray-300 text-gray-700 hover:bg-gray-50'"
                                     @click="chooseAmount(item)">{{ item }}</button>
-                                <input v-model="charge.money" type="number" min="1" step="0.01"
-                                    class="min-w-0 rounded-md border border-gray-300 px-2 py-1.5 text-center text-sm text-gray-700 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                                <input v-model="charge.money" type="number" min="1" step="0.01" max="10000" inputmode="decimal"
+                                    class="min-w-0 rounded-md border border-blue-300 px-2 py-1.5 text-center text-sm text-gray-700 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                                     placeholder="自定义" />
                             </div>
                         </div>
