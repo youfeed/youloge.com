@@ -1,3 +1,4 @@
+
 /**
  * 增加超时 
  * API接口请求
@@ -26,7 +27,8 @@ export default (pathname,body={},timeout=5000)=>{
             if(error && error.code === 401){
                 // 务必清楚本地Token 否则陷入无限循环
                 useStorage('profile',{expire:0});
-                location.reload();
+                useMessage().error('登录已过期，请重新登录');
+                // location.reload();
                 reject(error);
             }
             error ? reject(error) : resolve(result);
