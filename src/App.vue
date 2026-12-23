@@ -75,7 +75,7 @@
                 </div>
             </template>
             <!-- 底部:未登录引导登录 / 已登录账号信息;中屏折叠时隐藏避免挤压 -->
-            <div class="border-t border-gray-100 p-3">
+            <div class="border-t border-gray-100 p-3" :class="state.collapsed ? 'md:px-0' : ''">
                 <button v-if="!isLogin" type="button"
                     class="flex w-full items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
                     :class="state.collapsed ? 'md:px-0' : ''" title="登录" @click="onLogin">
@@ -103,8 +103,10 @@
                             <div class="truncate text-xs text-gray-400">@{{ stateProfile.user }}</div>
                         </div>
                     </button>
-                    <!-- 更多菜单状态:点击展开/收起 -->
-                    <button type="button" class="shrink-0 rounded-md  px-3 py-2 hover:bg-gray-100" :title="moreLabel">
+                    <!-- 更多菜单状态:点击展开/收起,收起导航时整行居中 -->
+                    <button type="button"
+                        class="flex shrink-0 items-center justify-center rounded-md px-3 py-2 hover:bg-gray-100"
+                        :class="state.collapsed ? 'md:w-full md:px-0' : ''" :title="moreLabel">
                         <i
                             :style="useIcon(state.moreOpen ? 'mdi-light:unfold-less-horizontal' : 'mdi-light:unfold-more-horizontal', 18)"></i>
                     </button>
