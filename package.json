@@ -17,7 +17,7 @@
     "vue-router": "^5.5.3",
     "youloge": "^2.1.2",
     "youloge.custom": "^0.0.9",
-    "youloge.plus": "^2.1.6"
+    "youloge.plus": "^2.3.0"
   },
   "devDependencies": {
     "@iconify-json/carbon": "^1.2.1",
