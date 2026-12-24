@@ -115,22 +115,36 @@
         </aside>
         <!-- 手机遮罩 -->
         <div v-if="state.drawerOpen" class="fixed inset-0 z-30 bg-black/40 md:hidden" @click="closeDrawer"></div>
-        <!-- 手机底部导航:横向列表,下滑隐藏,上滑显示 -->
-        <nav v-sticky="{ offset: -1, position: 'bottom' }"
-            class="fixed inset-x-0 bottom-0 z-20 flex translate-y-0 items-center gap-1 overflow-x-auto border-t border-gray-200 bg-white/95 px-2 py-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] backdrop-blur-sm transition-transform duration-200 md:hidden">
-            <router-link v-for="item in tabbarMenus" :key="item.path" :to="item.path"
-                class="flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-md px-2 py-1 text-[10px] text-gray-500 no-underline"
-                :class="{ 'bg-blue-50 font-semibold text-blue-600': isActive(item.path) }" @click="closeDrawer">
-                <i :style="useIcon(item.icon, 20)" class="shrink-0"></i>
-                <span class="whitespace-nowrap">{{ tabbarLabel(item.label) }}</span>
-            </router-link>
-            <button v-if="!isLogin" type="button"
-                class="flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-md px-2 py-1 text-[10px] text-blue-600"
-                @click="onLogin">
-                <i :style="useIcon('mdi-light:account', 20)" class="shrink-0"></i>
-                <span class="whitespace-nowrap">登录</span>
-            </button>
-        </nav>
+        <!-- 手机底部导航:仅一级页面展示,上滚展开胶囊,下滚缩成一团,点击可主动展开 -->
+        <div v-if="showTabbar"
+            class="pointer-events-none fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-20 flex md:hidden">
+            <nav class="pointer-events-auto flex h-12 items-center rounded-full border border-gray-200/80 bg-white/95 shadow-lg backdrop-blur transition-all duration-300 ease-out"
+                :class="state.tabbarExpanded ? 'w-full justify-around gap-1 overflow-x-auto px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'w-12 px-0'"
+                @click="expandTabbar">
+                <!-- 收缩态:仅显示当前入口,点击展开 -->
+                <button v-if="!state.tabbarExpanded" type="button"
+                    class="relative flex h-full w-full items-center justify-center rounded-full"
+                    title="展开导航" @click.stop="expandTabbar">
+                    <i :style="useIcon(activeTabbar.icon, 20)" class="text-gray-900"></i>
+                    <span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-blue-500"></span>
+                </button>
+                <!-- 展开态:横向图标列表 -->
+                <template v-else>
+                    <router-link v-for="item in tabbarMenus" :key="item.path" :to="item.path"
+                        class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-600 no-underline"
+                        :class="isActive(item.path) ? 'bg-gray-100 text-gray-900' : ''"
+                        :title="tabbarLabel(item.label)" @click="closeDrawer">
+                        <i :style="useIcon(item.icon, 20)"></i>
+                        <span v-if="isActive(item.path)" class="absolute right-1 top-1 h-2 w-2 rounded-full bg-blue-500"></span>
+                    </router-link>
+                    <button v-if="!isLogin" type="button"
+                        class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-blue-600"
+                        title="登录" @click="onLogin">
+                        <i :style="useIcon('mdi-light:account', 20)"></i>
+                    </button>
+                </template>
+            </nav>
+        </div>
         <!-- 右侧内容 -->
         <main class="min-w-0 flex-1" :class="state.collapsed ? 'md:ml-16' : 'md:ml-56'">
             <RouterView />
@@ -151,13 +165,15 @@ const state = reactive({
     // 图标模式:中屏默认收起,大屏登录后展开;未登录宣传页默认收起
     collapsed: true,
     moreOpen: false,
+    // 手机底部导航:上滚展开,下滚缩成一团
+    tabbarExpanded: true,
 });
 const {version} = toRefs(state)
 // 公共菜单:所有访客可见
 const publicMenus = [
-    { label: '贴文 Feed', path: '/feed', icon: 'mdi-light:note-multiple' },
-    { label: '笔记 Note', path: '/note', icon: 'mdi-light:note' },
-    { label: '视频 Video', path: '/video', icon: 'mdi-light:play' },
+    { label: '贴文 Feed', path: '/feed', icon: 'material-symbols-light:rss-feed' },
+    { label: '笔记 Note', path: '/note', icon: 'material-symbols-light:stylus-note-outline' },
+    { label: '视频 Video', path: '/video', icon: 'material-symbols-light:slow-motion-video' },
     { label: '文章 Article', path: '/article', icon: 'mdi-light:file' },
     { label: '云盘 Drive', path: '/drive', icon: 'mdi-light:cloud' },
     { label: '商品 Goods', path: '/goods', icon: 'mdi-light:cart' },
@@ -188,6 +204,33 @@ const tabbarLabel = (label) => String(label).split(/\s+/)[0];
 const moreLabel = computed(() => state.moreOpen ? '收起更多' : '查看更多');
 // 菜单高亮:首页精确匹配,其余按前缀匹配
 const isActive = (path) => path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(`${path}/`);
+// 手机底部导航仅一级页面展示,/note/:uuid 等详情页隐藏
+const showTabbar = computed(() => route.path.replace(/\/+$/, '').split('/').filter(Boolean).length <= 1);
+// 收缩态展示当前命中的导航入口,无命中时取首个
+const activeTabbar = computed(() => tabbarMenus.value.find((item) => isActive(item.path)) ?? tabbarMenus.value[0]);
+// 主动展开手机底部导航
+const expandTabbar = () => {
+    state.tabbarExpanded = true;
+};
+// 滚动联动:上滚或回到顶部展开,下滚缩成一团
+let lastTabbarY = 0;
+let tabbarTicking = false;
+const onTabbarScroll = () => {
+    if (tabbarTicking) {
+        return;
+    }
+    tabbarTicking = true;
+    requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y <= 40 || y < lastTabbarY - 4) {
+            state.tabbarExpanded = true;
+        } else if (y > lastTabbarY + 4) {
+            state.tabbarExpanded = false;
+        }
+        lastTabbarY = y;
+        tabbarTicking = false;
+    });
+};
 // 按屏幕宽度与登录状态设置默认模式:中屏图标,大屏已登录完整
 const syncCollapsed = () => {
     state.collapsed = !(window.innerWidth >= 1024 && isLogin.value);
@@ -211,9 +254,12 @@ const onLogin = () => {
 };
 onMounted(() => {
     syncCollapsed();
+    lastTabbarY = window.scrollY;
     window.addEventListener('resize', syncCollapsed);
+    window.addEventListener('scroll', onTabbarScroll, { passive: true });
 });
 onUnmounted(() => {
     window.removeEventListener('resize', syncCollapsed);
+    window.removeEventListener('scroll', onTabbarScroll);
 });
 </script>

@@ -10,11 +10,14 @@
                 {{ item.label }}
             </button>
         </nav>
-        <form class="flex items-center gap-1" @submit.prevent="onSearch">
+        <form class="relative flex items-center" @submit.prevent="onSearch">
             <input v-model="state.keyword" type="search" placeholder="搜索商品"
-                class="w-40 rounded-full border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500 sm:w-56" />
+                class="w-40 rounded-full border border-gray-300 py-1.5 pl-3 pr-9 text-sm outline-none focus:border-blue-500 [&::-webkit-search-cancel-button]:hidden sm:w-56" />
             <button type="submit"
-                class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
+                class="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-500 hover:text-blue-600"
+                title="搜索" aria-label="搜索">
+                <i :style="useIcon('mdi-light:magnify', 16)"></i>
+            </button>
         </form>
     </header>
     <!-- 商品列表 -->

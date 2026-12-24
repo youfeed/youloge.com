@@ -17,13 +17,16 @@
                     v-login="()=>visible = true">发布笔记</button>
             </div>
             <!-- 小中屏搜索态:取消按钮 + 输入框 + 搜索按钮占满整行 -->
-            <form v-else class="flex items-center gap-2 lg:hidden" @submit.prevent="onSearch">
+            <form v-else class="relative flex items-center gap-2 lg:hidden" @submit.prevent="onSearch">
                 <button type="button" class="shrink-0 rounded-full p-1 text-xl leading-none text-gray-500 hover:bg-gray-100"
                     title="取消搜索" aria-label="取消搜索" @click="closeSearch">×</button>
                 <input ref="searchInput" v-model="keyword" type="search" placeholder="搜索笔记"
-                    class="min-w-0 flex-1 rounded-full border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500" />
+                    class="min-w-0 flex-1 rounded-full border border-gray-300 py-1.5 pl-3 pr-9 text-sm outline-none focus:border-blue-500 [&::-webkit-search-cancel-button]:hidden" />
                 <button type="submit"
-                    class="shrink-0 rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
+                    class="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-500 hover:text-blue-600"
+                    title="搜索" aria-label="搜索">
+                    <i :style="useIcon('mdi-light:magnify', 16)"></i>
+                </button>
             </form>
             <!-- 大屏完整态 -->
             <div class="hidden lg:flex lg:w-full lg:flex-wrap lg:items-center lg:gap-3">
@@ -31,11 +34,14 @@
                     <h1 class="text-base font-semibold text-gray-900">笔记</h1>
                     <p class="text-xs text-gray-400">记录灵感，分享见闻</p>
                 </div>
-                <form class="flex flex-1 items-center justify-center gap-1" @submit.prevent="onSearch">
+                <form class="relative flex w-56 items-center" @submit.prevent="onSearch">
                     <input v-model="keyword" type="search" placeholder="搜索笔记"
-                        class="w-56 rounded-full border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500" />
+                        class="w-full rounded-full border border-gray-300 py-1.5 pl-3 pr-9 text-sm outline-none focus:border-blue-500 [&::-webkit-search-cancel-button]:hidden" />
                     <button type="submit"
-                        class="rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">搜索</button>
+                        class="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-500 hover:text-blue-600"
+                        title="搜索" aria-label="搜索">
+                        <i :style="useIcon('mdi-light:magnify', 16)"></i>
+                    </button>
                 </form>
                 <button type="button"
                     class="ml-auto shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700"
